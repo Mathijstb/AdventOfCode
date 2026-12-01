@@ -12,6 +12,7 @@ public class Day6 {
         List<String> lines = FileReader.getFileReader().readFile("input6.csv").stream().filter(s -> !s.isEmpty()).toList();
         List<Problem> problems = parseProblems(lines);
         System.out.println("Grand total: " + grandTotal(problems, Day6::readRows));
+        System.out.println("Grand total (cephalopod math): " + grandTotal(problems, Day6::readColumns));
     }
 
     // Problems are separated by a column containing only spaces; the operator is in the last line
@@ -36,6 +37,17 @@ public class Day6 {
 
     private static List<Long> readRows(Problem problem) {
         return problem.rows().stream().map(String::trim).filter(s -> !s.isEmpty()).map(Long::parseLong).toList();
+    }
+
+    // Each column is a number, most significant digit at the top
+    private static List<Long> readColumns(Problem problem) {
+        List<Long> numbers = new ArrayList<>();
+        for (int x = 0; x < problem.rows().getFirst().length(); x++) {
+            final int column = x;
+            String digits = problem.rows().stream().map(row -> String.valueOf(row.charAt(column))).reduce("", String::concat).trim();
+            if (!digits.isEmpty()) numbers.add(Long.parseLong(digits));
+        }
+        return numbers;
     }
 
     private static long grandTotal(List<Problem> problems, Function<Problem, List<Long>> readNumbers) {
