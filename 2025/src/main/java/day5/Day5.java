@@ -16,6 +16,7 @@ public class Day5 {
         }).toList());
         List<Long> availableIds = sections.get(1).stream().map(Long::parseLong).toList();
         System.out.println("Fresh available ingredients: " + availableIds.stream().filter(id -> isFresh(freshRanges, id)).count());
+        System.out.println("Fresh ingredient IDs: " + freshRanges.stream().mapToLong(range -> range.last() - range.first() + 1).sum());
     }
 
     private static List<Range> mergeRanges(List<Range> ranges) {
