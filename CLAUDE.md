@@ -17,6 +17,8 @@ Fetch the personal input yourself; do not ask the user to download it.
 3. Save the input to `<year>/src/main/resources/inputN.csv`.
 4. Verify the saved file against the page (line count plus a hash computed in the browser) before using it.
 
+The browser pane cannot reach localhost, so the input has to be copied through the conversation. For large or whitespace-sensitive inputs, encode it compactly in the browser first (e.g. grid rows as hex bitmasks, sparse grids as column positions, spaces as `_`), rebuild the file locally and check the hash.
+
 ## Submitting answers
 
 Submit answers on `https://adventofcode.com/<year>/day/<N>` (browser pane, `level` 1 or 2 form) without asking, but only when sure:
@@ -26,6 +28,8 @@ Submit answers on `https://adventofcode.com/<year>/day/<N>` (browser pane, `leve
 - For part 2, the part 2 text has been read after part 1 was accepted, and the implementation matches it.
 
 If any of these fails, do not submit; report to the user instead. After submitting, read the response and report whether it was accepted.
+
+The last day has no part 2 puzzle: once all other stars are collected, its part 2 form is a single button with a fixed hidden answer.
 
 ## Branches and commits
 
