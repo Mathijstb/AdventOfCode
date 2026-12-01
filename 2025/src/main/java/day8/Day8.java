@@ -18,6 +18,19 @@ public class Day8 {
         List<Pair> pairs = sortedPairs(boxes);
         int connections = boxes.size() == 20 ? 10 : 1000; // the example in the puzzle uses 10 connections
         System.out.println("Product of three largest circuits: " + largestCircuitsProduct(boxes.size(), pairs, connections));
+        Pair last = lastConnection(boxes.size(), pairs);
+        System.out.println("Product of X of last connection: " + boxes.get(last.a()).x() * boxes.get(last.b()).x());
+    }
+
+    // Keep connecting the closest pairs until all boxes form a single circuit
+    private static Pair lastConnection(int boxCount, List<Pair> pairs) {
+        int[] parent = new int[boxCount];
+        Arrays.setAll(parent, i -> i);
+        int circuits = boxCount;
+        for (Pair pair : pairs) {
+            if (union(parent, pair.a(), pair.b()) && --circuits == 1) return pair;
+        }
+        throw new IllegalStateException("Boxes never form a single circuit");
     }
 
     private static List<Pair> sortedPairs(List<Box> boxes) {
