@@ -11,6 +11,17 @@ public class Day4 {
         List<String> lines = FileReader.getFileReader().readFile("input4.csv");
         char[][] grid = lines.stream().filter(s -> !s.isBlank()).map(String::toCharArray).toArray(char[][]::new);
         System.out.println("Accessible rolls: " + findAccessibleRolls(grid).size());
+        System.out.println("Removable rolls: " + removeAllAccessibleRolls(grid));
+    }
+
+    private static int removeAllAccessibleRolls(char[][] grid) {
+        int removed = 0;
+        List<int[]> accessible;
+        while (!(accessible = findAccessibleRolls(grid)).isEmpty()) {
+            accessible.forEach(p -> grid[p[1]][p[0]] = '.');
+            removed += accessible.size();
+        }
+        return removed;
     }
 
     private static List<int[]> findAccessibleRolls(char[][] grid) {
