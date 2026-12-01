@@ -9,6 +9,7 @@ public class Day3 {
         List<String> lines = FileReader.getFileReader().readFile("input3.csv");
         List<String> banks = lines.stream().map(String::trim).filter(s -> !s.isEmpty()).toList();
         System.out.println("Total output joltage: " + totalJoltage(banks, 2));
+        System.out.println("Total output joltage (12 batteries): " + totalJoltage(banks, 12));
     }
 
     private static long totalJoltage(List<String> banks, int batteries) {
