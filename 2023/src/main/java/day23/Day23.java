@@ -2,12 +2,14 @@ package day23;
 
 import algorithms.Dijkstra;
 import com.google.common.primitives.Chars;
+import drawUtils.DrawGrid;
 import fileUtils.FileReader;
 import grids.FiniteGrid;
 
 import java.awt.*;
 import java.util.*;
 import java.util.List;
+import java.util.function.Consumer;
 
 public class Day23 {
 
@@ -33,24 +35,120 @@ public class Day23 {
         var finish = new Point(grid2.getRowPoints(grid2.getHeight() - 1).stream()
                 .filter(point -> grid2.getValue(point).equals(PointType.PATH))
                 .toList().getLast());
-        Set<Point> visited = new HashSet<>();
-        var maxLength = findLongestPathWithoutRevisiting(grid2, start, finish, visited, 0);
+        var maxLength = findLongestPathWithoutRevisiting(grid2, start, finish);
         System.out.println("Longest path without revisiting: " + maxLength);
     }
 
-    public static int findLongestPathWithoutRevisiting(FiniteGrid<PointType> grid, Point current, Point finish, Set<Point> visited, int length) {
-        visited.add(current);
-        if (current.equals(finish)) {
-            return length;
+    /**
+     * Walking cell by cell explodes on the real input, so first compress the maze into a graph of junctions
+     * (cells with more than two open neighbours, plus start and finish) with the corridor lengths between them,
+     * then search the longest simple path through that small graph.
+     */
+    public static int findLongestPathWithoutRevisiting(FiniteGrid<PointType> grid, Point start, Point finish) {
+        List<Point> junctions = new ArrayList<>();
+        for (int y = 0; y < grid.getHeight(); y++) {
+            for (Point point : grid.getRowPoints(y)) {
+                if (!isOpen(grid, point)) continue;
+                if (point.equals(start) || point.equals(finish) || openNeighbours(grid, point).size() > 2) {
+                    junctions.add(point);
+                }
+            }
         }
-        var neighbours = grid.getNeighbours(current, false, pointType -> !pointType.equals(PointType.FOREST))
-                .stream().filter(p -> !visited.contains(p)).toList();
-        if (neighbours.isEmpty()) {
-            return -1;
+        Map<Point, Integer> index = new HashMap<>();
+        junctions.forEach(junction -> index.put(junction, index.size()));
+        List<List<Corridor>> corridors = new ArrayList<>();
+        for (Point junction : junctions) {
+            List<Corridor> edges = new ArrayList<>();
+            for (Point next : openNeighbours(grid, junction)) {
+                Point previous = junction;
+                Point current = next;
+                List<Point> cells = new ArrayList<>(List.of(next));
+                while (!index.containsKey(current)) {
+                    Point from = previous;
+                    var forward = openNeighbours(grid, current).stream().filter(p -> !p.equals(from)).toList();
+                    if (forward.isEmpty()) break;
+                    previous = current;
+                    current = forward.getFirst();
+                    cells.add(current);
+                }
+                if (index.containsKey(current)) edges.add(new Corridor(index.get(current), cells));
+            }
+            corridors.add(edges);
         }
-        return neighbours.stream().map(neighbour ->
-            findLongestPathWithoutRevisiting(grid, neighbour, finish, new HashSet<>(visited), length + 1)
-        ).max(Comparator.comparingInt(a -> a)).orElseThrow();
+        var search = new LongestSearch(corridors, index.get(finish), junctions.size());
+        search.run(index.get(start), 0);
+        drawRoute(grid, start, search.bestRoute, junctions);
+        return search.bestLength;
+    }
+
+    private record Corridor(int to, List<Point> cells) {}
+
+    private static class LongestSearch {
+        private final List<List<Corridor>> corridors;
+        private final int finish;
+        private final boolean[] visited;
+        private final Deque<Corridor> route = new ArrayDeque<>();
+        private int bestLength = -1;
+        private List<Corridor> bestRoute = List.of();
+
+        LongestSearch(List<List<Corridor>> corridors, int finish, int size) {
+            this.corridors = corridors;
+            this.finish = finish;
+            this.visited = new boolean[size];
+        }
+
+        void run(int current, int length) {
+            if (current == finish) {
+                if (length > bestLength) {
+                    bestLength = length;
+                    bestRoute = new ArrayList<>(route);
+                }
+                return;
+            }
+            visited[current] = true;
+            for (Corridor corridor : corridors.get(current)) {
+                if (visited[corridor.to()]) continue;
+                route.addLast(corridor);
+                run(corridor.to(), length + corridor.cells().size());
+                route.removeLast();
+            }
+            visited[current] = false;
+        }
+    }
+
+    private static void drawRoute(FiniteGrid<PointType> grid, Point start, List<Corridor> route, List<Point> junctions) {
+        Map<Point, Color> colors = new HashMap<>();
+        for (int y = 0; y < grid.getHeight(); y++) {
+            for (Point point : grid.getRowPoints(y)) {
+                colors.put(point, isOpen(grid, point) ? PATH_COLOR : FOREST_COLOR);
+            }
+        }
+        colors.put(start, ROUTE_COLOR);
+        route.forEach(corridor -> corridor.cells().forEach(cell -> colors.put(cell, ROUTE_COLOR)));
+        junctions.forEach(junction -> colors.put(junction, JUNCTION_COLOR));
+        Map<Color, Consumer<DrawGrid.DrawParameters>> paintMap = new HashMap<>();
+        for (Color color : List.of(FOREST_COLOR, PATH_COLOR, ROUTE_COLOR, JUNCTION_COLOR)) {
+            paintMap.put(color, dp -> {
+                dp.g2d().setColor(color);
+                dp.g2d().fillRect(dp.drawPoint().x, dp.drawPoint().y, dp.blockSize(), dp.blockSize());
+            });
+        }
+        String fileName = System.getProperty("aoc.image", "day23-longest-hike.png");
+        DrawGrid.saveImage(fileName, Color.class, colors, FOREST_COLOR, paintMap, 6);
+        System.out.println("Longest hike drawn to " + fileName);
+    }
+
+    private static final Color FOREST_COLOR = new Color(34, 85, 51);
+    private static final Color PATH_COLOR = new Color(222, 205, 160);
+    private static final Color ROUTE_COLOR = new Color(214, 64, 48);
+    private static final Color JUNCTION_COLOR = new Color(250, 190, 40);
+
+    private static boolean isOpen(FiniteGrid<PointType> grid, Point point) {
+        return !grid.getValue(point).equals(PointType.FOREST);
+    }
+
+    private static List<Point> openNeighbours(FiniteGrid<PointType> grid, Point point) {
+        return grid.getNeighbours(point, false, pointType -> !pointType.equals(PointType.FOREST));
     }
 
     private static Dijkstra.PathResult<PointAndFacing> findLongestPath(FiniteGrid<PointType> grid) {
