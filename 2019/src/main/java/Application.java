@@ -1,8 +1,8 @@
-import day25.Day25;
+import day22.Day22;
 
 public class Application {
 
     public static void main(String [] args) {
-        Day25.execute();
+        Day22.execute();
     }
 }

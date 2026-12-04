@@ -1,12 +1,11 @@
 package day22;
 
 import fileUtils.FileReader;
-import lombok.Value;
 
+import java.math.BigInteger;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
-import java.util.stream.Collectors;
 
 public class Day22 {
 
@@ -16,86 +15,85 @@ public class Day22 {
         DEAL
     }
 
-    @Value
-    private static class Instruction {
-        Type type;
-        Integer value;
+    private record Instruction(Type type, long value) {}
+
+    /** Card at position x moves to position (a * x + b) mod size. */
+    private record Linear(BigInteger a, BigInteger b, BigInteger size) {
+
+        static Linear identity(long size) {
+            return new Linear(BigInteger.ONE, BigInteger.ZERO, BigInteger.valueOf(size));
+        }
+
+        /** First this, then next. */
+        Linear then(Linear next) {
+            return new Linear(next.a.multiply(a).mod(size), next.a.multiply(b).add(next.b).mod(size), size);
+        }
+
+        Linear repeat(long times) {
+            Linear result = identity(size.longValueExact());
+            Linear square = this;
+            for (long remaining = times; remaining > 0; remaining >>= 1) {
+                if ((remaining & 1) == 1) result = result.then(square);
+                square = square.then(square);
+            }
+            return result;
+        }
+
+        long apply(long position) {
+            return a.multiply(BigInteger.valueOf(position)).add(b).mod(size).longValueExact();
+        }
+
+        /** The position a card came from: x = (y - b) / a, using that the deck size is prime. */
+        long applyInverse(long position) {
+            return BigInteger.valueOf(position).subtract(b).multiply(a.modInverse(size)).mod(size).longValueExact();
+        }
     }
 
     public static void execute() {
         List<String> lines = FileReader.getFileReader().readFile("input22.csv");
         List<Instruction> instructions = readInstructions(lines);
 
-        long position = 9;
-        long number = findNumberThatEndsInPosition(instructions, position);
-        System.out.printf("Number that ends in position %s: %s", position, number);
-        //List<Long> newCards = executeInstructions(instructions);
-        //System.out.println("Position of card 2019: " + newCards.indexOf(2019));
-        //System.out.println("Card on position 2020: " + newCards.get(2020));
+        long smallDeck = 10007;
+        long position = shuffle(instructions, smallDeck).apply(2019);
+        long simulated = simulate(instructions, smallDeck).indexOf(2019L);
+        if (position != simulated) throw new IllegalStateException("Formula and simulation disagree");
+        System.out.printf("Part 1: position of card 2019: %s%n", position);
+
+        long bigDeck = 119_315_717_514_047L;
+        long shuffles = 101_741_582_076_661L;
+        long card = shuffle(instructions, bigDeck).repeat(shuffles).applyInverse(2020);
+        System.out.printf("Part 2: card that ends up in position 2020: %s%n", card);
     }
 
-    private static long stackSize = 119315717514047L;
-    //private static long stackSize = 10;
-
-    private static long findNumberThatEndsInPosition(List<Instruction> instructions, long index) {
-        long previousIndex = index;
-        List<Instruction> reverseInstructions = new ArrayList<>(instructions);
-        Collections.reverse(reverseInstructions);
-        for (int i = 0; i < stackSize; i++) {
-            for (Instruction instruction: reverseInstructions) {
-                previousIndex = getPreviousIndex(instruction, previousIndex);
-            }
+    private static Linear shuffle(List<Instruction> instructions, long size) {
+        Linear result = Linear.identity(size);
+        BigInteger n = BigInteger.valueOf(size);
+        for (Instruction instruction : instructions) {
+            BigInteger value = BigInteger.valueOf(instruction.value());
+            Linear step = switch (instruction.type()) {
+                case REVERSE -> new Linear(BigInteger.ONE.negate().mod(n), n.subtract(BigInteger.ONE), n);
+                case CUT -> new Linear(BigInteger.ONE, value.negate().mod(n), n);
+                case DEAL -> new Linear(value.mod(n), BigInteger.ZERO, n);
+            };
+            result = result.then(step);
         }
-        return previousIndex;
+        return result;
     }
 
-    private static long getPreviousIndex(Instruction instruction, long index) {
-        switch (instruction.type) {
-            case REVERSE: return stackSize - 1 - index;
-            case DEAL: {
-                int value = instruction.value;
-                return (ModUtils.modInverse(value, stackSize) * index) % stackSize;
-            }
-            case CUT: {
-                int value = instruction.value;
-                return Math.floorMod(index + value + stackSize, stackSize);
-            }
-            default: throw new IllegalStateException();
-        }
-    }
-
-    private static List<Long> executeInstructions(List<Instruction> instructions) {
+    /** Shuffles a real deck card by card, as an independent check of the formula. */
+    private static List<Long> simulate(List<Instruction> instructions, long size) {
         List<Long> cards = new ArrayList<>();
-        for (long i = 0; i < stackSize; i++) {
-            cards.add(i);
-        }
-        for (Instruction instruction: instructions) {
-            switch (instruction.type) {
-                case REVERSE: cards = Lists.reverse(cards); break;
-                case CUT: {
-                    int value = instruction.value;
-                    int absValue = Math.abs(value);
-                    List<Long> newCards;
-                    if (absValue == value) {
-                        newCards = new ArrayList<>(cards.subList(value, cards.size()));
-                        newCards.addAll(cards.subList(0, value));
-                    }
-                    else {
-                        newCards = new ArrayList<>(cards.subList(cards.size() - absValue , cards.size()));
-                        newCards.addAll(cards.subList(0, cards.size() - absValue));
-                    }
-                    cards = newCards;
-                } break;
-                case DEAL: {
-                    int value = instruction.value;
-                    List<Long> newCards = new ArrayList<>(cards);
-                    int index = 0;
+        for (long i = 0; i < size; i++) cards.add(i);
+        for (Instruction instruction : instructions) {
+            switch (instruction.type()) {
+                case REVERSE -> Collections.reverse(cards);
+                case CUT -> Collections.rotate(cards, (int) -instruction.value());
+                case DEAL -> {
+                    Long[] dealt = new Long[cards.size()];
                     for (int i = 0; i < cards.size(); i++) {
-                        long number = cards.get(i);
-                        newCards.set(index, number);
-                        index = (index + value) % cards.size();
+                        dealt[(int) ((long) i * instruction.value() % cards.size())] = cards.get(i);
                     }
-                    cards = newCards;
+                    cards = new ArrayList<>(List.of(dealt));
                 }
             }
         }
@@ -103,21 +101,18 @@ public class Day22 {
     }
 
     private static List<Instruction> readInstructions(List<String> lines) {
-        return lines.stream().map(line -> {
+        return lines.stream().filter(line -> !line.isBlank()).map(line -> {
             if (line.equals("deal into new stack")) {
-                return new Instruction(Type.REVERSE, null);
+                return new Instruction(Type.REVERSE, 0);
             }
-            else if (line.contains("cut")) {
-                int value = Integer.parseInt(line.split("cut ")[1]);
-                return new Instruction(Type.CUT, value);
+            else if (line.startsWith("cut ")) {
+                return new Instruction(Type.CUT, Long.parseLong(line.substring("cut ".length())));
             }
-            else if (line.contains("deal with increment")) {
-                int value = Integer.parseInt(line.split("deal with increment ")[1]);
-                return new Instruction(Type.DEAL, value);
+            else if (line.startsWith("deal with increment ")) {
+                return new Instruction(Type.DEAL, Long.parseLong(line.substring("deal with increment ".length())));
             }
             else
-                throw new IllegalStateException("can not read line");
-        }).collect(Collectors.toList());
+                throw new IllegalStateException("can not read line: " + line);
+        }).toList();
     }
-
 }
