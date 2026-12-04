@@ -1,4 +1,4 @@
-package day23;
+package intCode;
 
 import java.util.Arrays;
 import java.util.function.LongConsumer;
@@ -6,7 +6,7 @@ import java.util.function.Supplier;
 
 public class IntCode {
 
-    public enum State { WAITING, HALTED }
+    public enum State { WAITING, HALTED, STEP_LIMIT }
 
     private long[] memory;
     private int pointer = 0;
@@ -16,13 +16,26 @@ public class IntCode {
         memory = Arrays.copyOf(program, program.length * 4);
     }
 
+    public IntCode copy() {
+        IntCode copy = new IntCode(new long[0]);
+        copy.memory = memory.clone();
+        copy.pointer = pointer;
+        copy.relativeBase = relativeBase;
+        return copy;
+    }
+
     public static long[] parse(String line) {
         return Arrays.stream(line.trim().split(",")).mapToLong(Long::parseLong).toArray();
     }
 
     /** Runs until the program halts or input returns null (no input available yet). */
     public State run(Supplier<Long> input, LongConsumer output) {
-        while (true) {
+        return run(input, output, Long.MAX_VALUE);
+    }
+
+    /** Same as run, but gives up after maxSteps instructions (for programs that may loop forever). */
+    public State run(Supplier<Long> input, LongConsumer output, long maxSteps) {
+        for (long step = 0; step < maxSteps; step++) {
             int instruction = (int) memory[pointer];
             int opCode = instruction % 100;
             switch (opCode) {
@@ -44,6 +57,7 @@ public class IntCode {
                 default -> throw new IllegalStateException("Invalid opCode " + opCode + " at " + pointer);
             }
         }
+        return State.STEP_LIMIT;
     }
 
     private int address(int parameter) {
