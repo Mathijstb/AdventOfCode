@@ -10,6 +10,10 @@ import java.util.stream.Collectors;
 
 public class Day24 {
 
+    public static void main(String[] args) {
+        aoc.Runner.run(Day24.class, args);
+    }
+
     @Data
     @AllArgsConstructor
     private static class Balance {

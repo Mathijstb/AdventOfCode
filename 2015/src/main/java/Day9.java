@@ -8,6 +8,10 @@ import java.util.Map;
 
 public class Day9 {
 
+    public static void main(String[] args) {
+        aoc.Runner.run(Day9.class, args);
+    }
+
     @Value
     private static class City {
         String name;

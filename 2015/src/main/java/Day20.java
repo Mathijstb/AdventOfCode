@@ -4,6 +4,10 @@ import java.util.List;
 
 public class Day20 {
 
+    public static void main(String[] args) {
+        aoc.Runner.run(Day20.class, args);
+    }
+
     private static long numberOfPresentsTreshold;
 
     public static void execute() {

@@ -6,6 +6,10 @@ import java.util.function.IntPredicate;
 
 public class Day2 {
 
+    public static void main(String[] args) {
+        aoc.Runner.run(Day2.class, args);
+    }
+
     private record Range(long first, long last) {}
 
     public static void execute() {

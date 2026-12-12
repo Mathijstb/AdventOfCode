@@ -5,6 +5,10 @@ import java.util.*;
 
 public class Day8 {
 
+    public static void main(String[] args) {
+        aoc.Runner.run(Day8.class, args);
+    }
+
     private static final long PART_2_OFFSET = 100_000_000_000_000L;
 
     public static void execute() {

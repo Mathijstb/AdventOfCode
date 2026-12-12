@@ -10,6 +10,10 @@ import java.util.stream.Collectors;
 
 public class Day23 {
 
+    public static void main(String[] args) {
+        aoc.Runner.run(Day23.class, args);
+    }
+
     private enum Type {
         HALF("hlf"),
         TRIPLE("tpl"),

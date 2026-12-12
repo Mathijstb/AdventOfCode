@@ -9,6 +9,10 @@ import java.util.stream.Collectors;
 
 public class Day13 {
 
+    public static void main(String[] args) {
+        aoc.Runner.run(Day13.class, args);
+    }
+
     @Value
     private static class Person {
         String name;

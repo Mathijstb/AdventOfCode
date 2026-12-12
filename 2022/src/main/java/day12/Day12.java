@@ -10,6 +10,10 @@ import java.util.stream.Collectors;
 
 public class Day12 {
 
+    public static void main(String[] args) {
+        aoc.Runner.run(Day12.class, args);
+    }
+
     private static final int MAX_VALUE = 999999;
 
     public static void execute() {

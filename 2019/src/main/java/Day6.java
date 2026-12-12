@@ -6,6 +6,10 @@ import java.util.stream.Collectors;
 
 public class Day6 {
 
+    public static void main(String[] args) {
+        aoc.Runner.run(Day6.class, args);
+    }
+
     @Data
     private static class Planet {
         String name;

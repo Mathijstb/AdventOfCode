@@ -17,6 +17,10 @@ import static day18.Movement.SE;
 
 public class Day18 {
 
+    public static void main(String[] args) {
+        aoc.Runner.run(Day18.class, args);
+    }
+
     public static void execute() {
         var lines = FileReader.getFileReader().readFile("input18.csv");
 

@@ -17,6 +17,10 @@ import java.util.regex.Pattern;
 
 public class Day25 {
 
+    public static void main(String[] args) {
+        aoc.Runner.run(Day25.class, args);
+    }
+
     private static final String CHECKPOINT = "Security Checkpoint";
     private static final Map<String, String> BACK = Map.of("north", "south", "south", "north", "east", "west", "west", "east");
 

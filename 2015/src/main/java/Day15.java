@@ -8,6 +8,10 @@ import java.util.Map;
 
 public class Day15 {
 
+    public static void main(String[] args) {
+        aoc.Runner.run(Day15.class, args);
+    }
+
     @Value
     private static class Cookie {
         String name;

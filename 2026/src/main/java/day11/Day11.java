@@ -7,6 +7,10 @@ import java.util.regex.Pattern;
 
 public class Day11 {
 
+    public static void main(String[] args) {
+        aoc.Runner.run(Day11.class, args);
+    }
+
     private static final Pattern INSTRUCTION =
             Pattern.compile("acc = (?:acc \\+ (-?\\d+)|(-?\\d+) - acc)(?: if acc ([<>]) (-?\\d+))?");
     private static final long ITEM = 2026;

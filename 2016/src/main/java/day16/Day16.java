@@ -4,6 +4,10 @@ import fileUtils.FileReader;
 
 public class Day16 {
 
+    public static void main(String[] args) {
+        aoc.Runner.run(Day16.class, args);
+    }
+
     private static final int DISK_SIZE = 272;
 
     public static void execute() {

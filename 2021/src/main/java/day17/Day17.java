@@ -13,6 +13,10 @@ import static grids.InfiniteGrid.DrawConfiguration.REVERSE_Y;
 
 public class Day17 {
 
+    public static void main(String[] args) {
+        aoc.Runner.run(Day17.class, args);
+    }
+
     public static void execute() {
         List<String> input = FileReader.getFileReader().readFile("input17.csv");
         TargetArea targetArea = readTargetArea(input);

@@ -10,6 +10,10 @@ import java.util.stream.Stream;
 
 public class Day12 {
 
+    public static void main(String[] args) {
+        aoc.Runner.run(Day12.class, args);
+    }
+
     public static void execute() {
         List<String> lists = FileReader.getFileReader().readFile("input12.csv");
         var registers = new HashMap<String, Register>();

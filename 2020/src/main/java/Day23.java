@@ -6,6 +6,10 @@ import java.util.List;
 
 public class Day23 {
 
+    public static void main(String[] args) {
+        aoc.Runner.run(Day23.class, args);
+    }
+
 //    next cup 1: 720852, next cup 2: 397022
 //    multiplication: 286194102744
 

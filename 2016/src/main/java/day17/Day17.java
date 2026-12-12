@@ -13,6 +13,10 @@ import java.util.stream.Collectors;
 
 public class Day17 {
 
+    public static void main(String[] args) {
+        aoc.Runner.run(Day17.class, args);
+    }
+
     private static final Point START = new Point(0, 0);
     private static final Point GOAL = new Point(3, 3);
 

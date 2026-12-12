@@ -6,6 +6,10 @@ import java.util.regex.Pattern;
 
 public class Day10 {
 
+    public static void main(String[] args) {
+        aoc.Runner.run(Day10.class, args);
+    }
+
     private record Machine(int lights, List<List<Integer>> buttons, List<Integer> joltages) {}
 
     private static final Pattern BUTTON = Pattern.compile("\\(([\\d,]+)\\)");

@@ -9,6 +9,10 @@ import java.util.stream.IntStream;
 
 public class Day20 {
 
+    public static void main(String[] args) {
+        aoc.Runner.run(Day20.class, args);
+    }
+
     public static void execute() {
         List<String> lists = FileReader.getFileReader().readFile("input20.csv");
         var ranges = readRanges(lists);

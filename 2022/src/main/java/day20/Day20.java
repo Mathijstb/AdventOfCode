@@ -7,6 +7,10 @@ import java.util.stream.IntStream;
 
 public class Day20 {
 
+    public static void main(String[] args) {
+        aoc.Runner.run(Day20.class, args);
+    }
+
     public static void execute() {
         List<String> lines = FileReader.getFileReader().readFile("input20.csv");
         List<Item> items = readItems(lines);

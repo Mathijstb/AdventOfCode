@@ -5,6 +5,10 @@ import java.util.*;
 
 public class Day3 {
 
+    public static void main(String[] args) {
+        aoc.Runner.run(Day3.class, args);
+    }
+
     private record Tree(int row, int col) {}
 
     public static void execute() {

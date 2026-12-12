@@ -10,6 +10,10 @@ import java.util.Set;
 
 public class Day12 {
 
+    public static void main(String[] args) {
+        aoc.Runner.run(Day12.class, args);
+    }
+
     public static void execute() {
         List<String> input = FileReader.getFileReader().readFile("input12.csv");
         Network<Cave> network = setupCaveNetwork(input);

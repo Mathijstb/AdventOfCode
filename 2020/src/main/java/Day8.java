@@ -9,6 +9,10 @@ import java.util.stream.Collectors;
 
 public class Day8 {
 
+    public static void main(String[] args) {
+        aoc.Runner.run(Day8.class, args);
+    }
+
     private enum Operation {
         NEXT, ACC, JMP;
 

@@ -14,6 +14,10 @@ import java.util.function.Consumer;
 
 public class Day23 {
 
+    public static void main(String[] args) {
+        aoc.Runner.run(Day23.class, args);
+    }
+
     public static void execute() {
         var lines = FileReader.getFileReader().readFile("input23.csv");
         var grid = getGrid(lines);

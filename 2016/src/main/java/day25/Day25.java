@@ -10,6 +10,10 @@ import java.util.stream.Stream;
 
 public class Day25 {
 
+    public static void main(String[] args) {
+        aoc.Runner.run(Day25.class, args);
+    }
+
     private static final Map<String, Register> registers = new HashMap<>();
 
     public static void execute() {

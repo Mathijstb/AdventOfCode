@@ -6,6 +6,10 @@ import java.util.*;
 
 public class Day17 {
 
+    public static void main(String[] args) {
+        aoc.Runner.run(Day17.class, args);
+    }
+
     private enum State {
         ACTIVE('#'),
         INACTIVE('.');

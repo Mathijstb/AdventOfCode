@@ -5,6 +5,10 @@ import java.util.*;
 
 public class Day2 {
 
+    public static void main(String[] args) {
+        aoc.Runner.run(Day2.class, args);
+    }
+
     private static final String COLORS = "roygbv";
 
     public static void execute() {

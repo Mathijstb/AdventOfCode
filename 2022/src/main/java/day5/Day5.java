@@ -9,6 +9,10 @@ import java.util.stream.IntStream;
 
 public class Day5 {
 
+    public static void main(String[] args) {
+        aoc.Runner.run(Day5.class, args);
+    }
+
     public static void execute() {
         List<String> lines = FileReader.getFileReader().readFile("input5.csv");
         int emptyLineIndex = IntStream.range(0, lines.size()).filter(i -> lines.get(i).isEmpty()).findFirst().orElseThrow();

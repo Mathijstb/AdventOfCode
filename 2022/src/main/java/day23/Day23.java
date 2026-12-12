@@ -10,6 +10,10 @@ import java.util.stream.IntStream;
 
 public class Day23 {
 
+    public static void main(String[] args) {
+        aoc.Runner.run(Day23.class, args);
+    }
+
     private static final List<Decision> decisions = List.of(Decision.NORTH, Decision.SOUTH, Decision.WEST, Decision.EAST);
 
     public static void execute() {

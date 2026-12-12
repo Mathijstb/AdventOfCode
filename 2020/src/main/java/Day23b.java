@@ -7,6 +7,10 @@ import java.util.List;
 
 public class Day23b {
 
+    public static void main(String[] args) {
+        aoc.Runner.run(Day23b.class, args);
+    }
+
     @Data
     private static class CupGame {
         Integer[] circle;

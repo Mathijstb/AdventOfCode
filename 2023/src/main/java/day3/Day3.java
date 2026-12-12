@@ -12,6 +12,10 @@ import java.util.stream.IntStream;
 
 public class Day3 {
 
+    public static void main(String[] args) {
+        aoc.Runner.run(Day3.class, args);
+    }
+
     public static void execute() {
         List<String> lines = FileReader.getFileReader().readFile("input3.csv");
         FiniteGrid<Symbol> grid = new FiniteGrid<>();

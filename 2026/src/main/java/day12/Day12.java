@@ -10,6 +10,10 @@ import java.util.function.Consumer;
 
 public class Day12 {
 
+    public static void main(String[] args) {
+        aoc.Runner.run(Day12.class, args);
+    }
+
     private static final long INF = Long.MAX_VALUE / 4;
     private static final int EXPANSIONS = 8;
     // Ports of a block: its four doorways (always in the middle of each side), plus "anywhere on the

@@ -10,6 +10,10 @@ import java.util.stream.Collectors;
 
 public class Day11 {
 
+    public static void main(String[] args) {
+        aoc.Runner.run(Day11.class, args);
+    }
+
     public static void execute() {
         List<String> input = FileReader.getFileReader().readFile("input11.csv");
         FiniteGrid<Integer> grid = getGrid(input);

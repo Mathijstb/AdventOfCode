@@ -5,6 +5,10 @@ import java.util.*;
 
 public class Day5 {
 
+    public static void main(String[] args) {
+        aoc.Runner.run(Day5.class, args);
+    }
+
     private record Range(long first, long last) {}
 
     public static void execute() {

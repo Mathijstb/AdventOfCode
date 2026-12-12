@@ -8,6 +8,10 @@ import java.util.stream.Collectors;
 
 public class Day10 {
 
+    public static void main(String[] args) {
+        aoc.Runner.run(Day10.class, args);
+    }
+
     @Data
     private static class Adapter {
         long NumberOfPaths = 0;

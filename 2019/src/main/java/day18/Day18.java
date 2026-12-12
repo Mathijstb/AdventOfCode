@@ -16,6 +16,10 @@ import java.util.stream.IntStream;
 
 public class Day18 {
 
+    public static void main(String[] args) {
+        aoc.Runner.run(Day18.class, args);
+    }
+
     public static void execute() {
         List<String> lines = FileReader.getFileReader().readFile("input18.csv");
         Map<Point, State> pointTypeMap = initializePointTypeMap(lines);

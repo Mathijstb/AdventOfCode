@@ -11,13 +11,27 @@ Java solutions per year (`2015` ... `2026`), one Maven module per year, with sha
 ./aoc verify                   # every committed day of every year: did anything change?
 ```
 
-In IntelliJ, run a year's `Application` with the same arguments (`12`, `12 example.txt` or `all`).
+In IntelliJ, open a day (e.g. `day12/Day12.java`) and click the green run icon next to the class or its
+`main` method (or press Ctrl+Shift+R with the file open). Every day has a `main` that runs that day with its
+own input; add a file path as program argument to run it on another input. A year's `Application` runs the
+latest day, or takes `12`, `12 example.txt` or `all` as arguments.
 Add `-Daoc.draw=true` (or `DRAW=true ./aoc run ...`) to show or save visualizations.
 
-## A new day
+## A new day or year
+
+In IntelliJ, open `utility/src/main/java/aoc/NewDay.java` or `NewYear.java` and click the green run icon:
+
+- `NewDay` creates the next day of the latest year: `dayN/DayN.java` (implementing `aoc.Day`, with a `main`)
+  and `inputN.csv`, and downloads the input if the session cookie is set and the puzzle has unlocked.
+  Program arguments `[year] [day]` pick another day.
+- `NewYear` asks which year to create (suggesting the current one), creates the module with day 1 and adds it
+  to the root `pom.xml`. Reload Maven in IntelliJ to see it.
+
+From the command line:
 
 ```bash
-./aoc init 2026 13      # day13/Day13.java implementing aoc.Day, and an empty input13.csv
+./aoc init 2026 13      # a day (and its year, if new)
+./aoc init 2027         # a year with day 1
 ./aoc input 2026 13     # download the input
 ./aoc answers 2026 13   # after solving: store the accepted answers for the regression check
 ```

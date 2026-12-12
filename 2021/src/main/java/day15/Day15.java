@@ -10,6 +10,10 @@ import java.util.stream.Collectors;
 
 public class Day15 {
 
+    public static void main(String[] args) {
+        aoc.Runner.run(Day15.class, args);
+    }
+
     public static void execute() {
         List<String> input = FileReader.getFileReader().readFile("input15.csv");
 

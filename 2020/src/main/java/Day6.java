@@ -8,6 +8,10 @@ import java.util.Set;
 
 public class Day6 {
 
+    public static void main(String[] args) {
+        aoc.Runner.run(Day6.class, args);
+    }
+
     @Data
     private static class Group {
         List<String> answers = new ArrayList<>();

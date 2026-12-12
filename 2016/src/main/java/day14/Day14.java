@@ -12,6 +12,10 @@ import java.util.regex.Pattern;
 
 public class Day14 {
 
+    public static void main(String[] args) {
+        aoc.Runner.run(Day14.class, args);
+    }
+
     public static void execute() {
         String salt = FileReader.getFileReader().readFile("input14.csv").stream().findFirst().orElseThrow();
 

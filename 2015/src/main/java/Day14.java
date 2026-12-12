@@ -10,6 +10,10 @@ import java.util.stream.Collectors;
 
 public class Day14 {
 
+    public static void main(String[] args) {
+        aoc.Runner.run(Day14.class, args);
+    }
+
     @Data
     private static class State {
         int distance = 0;

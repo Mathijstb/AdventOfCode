@@ -11,6 +11,10 @@ import static java.lang.Thread.sleep;
 
 public class Day12 {
 
+    public static void main(String[] args) {
+        aoc.Runner.run(Day12.class, args);
+    }
+
     private enum Direction {
         NORTH('N'),
         EAST('E'),

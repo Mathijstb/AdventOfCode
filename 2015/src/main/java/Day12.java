@@ -5,6 +5,11 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 public class Day12 {
+
+    public static void main(String[] args) {
+        aoc.Runner.run(Day12.class, args);
+    }
+
 //99936 too high
     public static void execute() {
         List<String> lines = FileReader.getFileReader().readFile("input12.csv");

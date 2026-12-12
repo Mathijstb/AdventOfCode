@@ -10,6 +10,10 @@ import java.util.stream.LongStream;
 
 public class Day6 {
 
+    public static void main(String[] args) {
+        aoc.Runner.run(Day6.class, args);
+    }
+
     public static void execute() {
         List<String> lines = FileReader.getFileReader().readFile("input6.csv");
         var races = parseLines(lines);

@@ -5,6 +5,10 @@ import java.util.*;
 
 public class Day6 {
 
+    public static void main(String[] args) {
+        aoc.Runner.run(Day6.class, args);
+    }
+
     private static final int[][] PLACEMENT = {{47, 30}, {29, 59}, {56, 35}};
     private static final int TARGET = 2026;
     // The example grid is too small to hold light 2026 and uses its own placement of lights 1, 2 and 3.

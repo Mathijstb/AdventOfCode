@@ -8,6 +8,10 @@ import java.util.stream.Collectors;
 
 public class Day16 {
 
+    public static void main(String[] args) {
+        aoc.Runner.run(Day16.class, args);
+    }
+
     private static Map<String, Integer> sueCompoundMap = new HashMap<>();
 
     @Value

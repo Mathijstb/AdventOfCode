@@ -10,6 +10,10 @@ import java.util.Set;
 
 public class Day13 {
 
+    public static void main(String[] args) {
+        aoc.Runner.run(Day13.class, args);
+    }
+
     private static final Point start = new Point(1, 1);
     private static final Point goal = new Point(31, 39);
 

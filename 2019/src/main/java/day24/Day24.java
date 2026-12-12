@@ -8,6 +8,10 @@ import java.util.Set;
 
 public class Day24 {
 
+    public static void main(String[] args) {
+        aoc.Runner.run(Day24.class, args);
+    }
+
     private static final int SIZE = 5;
 
     public static void execute() {

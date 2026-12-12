@@ -8,6 +8,10 @@ import java.util.stream.IntStream;
 
 public class Day6 {
 
+    public static void main(String[] args) {
+        aoc.Runner.run(Day6.class, args);
+    }
+
     public static void execute() {
         List<String> lists = FileReader.getFileReader().readFile("input6.csv");
         findMaxMessage(lists);

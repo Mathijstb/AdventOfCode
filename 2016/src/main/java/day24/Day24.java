@@ -10,6 +10,10 @@ import java.util.stream.Collectors;
 
 public class Day24 {
 
+    public static void main(String[] args) {
+        aoc.Runner.run(Day24.class, args);
+    }
+
     public static void execute() {
         List<String> lists = FileReader.getFileReader().readFile("input24.csv");
         var grid = readGrid(lists);

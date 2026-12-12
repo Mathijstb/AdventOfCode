@@ -8,6 +8,10 @@ import java.util.regex.Pattern;
 
 public class Day4 {
 
+    public static void main(String[] args) {
+        aoc.Runner.run(Day4.class, args);
+    }
+
     @Data
     public static class Passport {
         String birthYear;

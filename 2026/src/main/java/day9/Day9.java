@@ -5,6 +5,10 @@ import java.util.*;
 
 public class Day9 {
 
+    public static void main(String[] args) {
+        aoc.Runner.run(Day9.class, args);
+    }
+
     // Directions: 0 up, 1 right, 2 down, 3 left.
     private static final int[] DR = {-1, 0, 1, 0};
     private static final int[] DC = {0, 1, 0, -1};

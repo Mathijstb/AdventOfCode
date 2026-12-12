@@ -9,6 +9,10 @@ import java.util.stream.IntStream;
 
 public class Day3 {
 
+    public static void main(String[] args) {
+        aoc.Runner.run(Day3.class, args);
+    }
+
     public static void execute() {
         List<String> input = FileReader.getFileReader().readFile("input3.csv");
         List<Triangle> triangles = readTrianglesRowWise(input);

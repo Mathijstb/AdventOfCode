@@ -11,6 +11,10 @@ import java.util.List;
 
 public class Day17 {
 
+    public static void main(String[] args) {
+        aoc.Runner.run(Day17.class, args);
+    }
+
     public static void execute() {
         List<String> lines = FileReader.getFileReader().readFile("input17.csv");
         var grid = parseGrid(lines);

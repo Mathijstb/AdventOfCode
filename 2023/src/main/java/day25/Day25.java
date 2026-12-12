@@ -6,6 +6,10 @@ import java.util.*;
 
 public class Day25 {
 
+    public static void main(String[] args) {
+        aoc.Runner.run(Day25.class, args);
+    }
+
     private static final int WIRES_TO_CUT = 3;
 
     private record Wire(int from, int to) {}
