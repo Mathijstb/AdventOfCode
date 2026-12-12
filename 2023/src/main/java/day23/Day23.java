@@ -1,6 +1,7 @@
 package day23;
 
 import algorithms.Dijkstra;
+import aoc.Runner;
 import com.google.common.primitives.Chars;
 import drawUtils.DrawGrid;
 import fileUtils.FileReader;
@@ -77,7 +78,7 @@ public class Day23 {
         }
         var search = new LongestSearch(corridors, index.get(finish), junctions.size());
         search.run(index.get(start), 0);
-        drawRoute(grid, start, search.bestRoute, junctions);
+        if (Runner.drawingEnabled()) drawRoute(grid, start, search.bestRoute, junctions);
         return search.bestLength;
     }
 
@@ -133,7 +134,7 @@ public class Day23 {
                 dp.g2d().fillRect(dp.drawPoint().x, dp.drawPoint().y, dp.blockSize(), dp.blockSize());
             });
         }
-        String fileName = System.getProperty("aoc.image", "day23-longest-hike.png");
+        String fileName = System.getProperty("aoc.image", "images/2023-day23-longest-hike.png");
         DrawGrid.saveImage(fileName, Color.class, colors, FOREST_COLOR, paintMap, 6);
         System.out.println("Longest hike drawn to " + fileName);
     }

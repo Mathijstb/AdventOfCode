@@ -24,7 +24,7 @@ public class GifWriter implements AutoCloseable {
         this.delayMillis = delayMillis;
         this.writer = ImageIO.getImageWritersBySuffix("gif").next();
         try {
-            File file = new File(fileName);
+            File file = GridDrawing.outputFile(fileName);
             if (file.exists() && !file.delete()) throw new IOException("Cannot overwrite " + fileName);
             this.output = ImageIO.createImageOutputStream(file);
             writer.setOutput(output);

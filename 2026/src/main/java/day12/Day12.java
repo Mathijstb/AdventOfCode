@@ -1,5 +1,6 @@
 package day12;
 
+import aoc.Runner;
 import drawUtils.DrawGrid;
 import fileUtils.FileReader;
 import java.awt.*;
@@ -30,7 +31,7 @@ public class Day12 {
             dist.putAll(next);
         }
         System.out.println("Fewest steps through the workshop: " + dist.get('T')[S][E]);
-        drawUnexpandedWorkshop(rooms);
+        if (Runner.drawingEnabled()) drawUnexpandedWorkshop(rooms);
     }
 
     private static final Color WALL_COLOR = new Color(40, 44, 62);
@@ -81,7 +82,7 @@ public class Day12 {
                 dp.g2d().fillRect(dp.drawPoint().x, dp.drawPoint().y, dp.blockSize(), dp.blockSize());
             });
         }
-        String fileName = System.getProperty("aoc.image", ".aoc/day12-workshop.png");
+        String fileName = System.getProperty("aoc.image", "images/2026-day12-workshop.png");
         DrawGrid.saveImage(fileName, Color.class, colors, WALL_COLOR, paintMap, 3);
         System.out.println("Unexpanded workshop (" + size + "x" + size + ", " + (steps - 1) + " steps) drawn to " + fileName);
     }

@@ -10,3 +10,5 @@ target
 !.idea/codeStyleSettings.xml
 .DS_Store
 /.metadata/
+/images/
+*/images/
