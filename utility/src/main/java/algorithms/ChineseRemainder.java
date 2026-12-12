@@ -6,7 +6,7 @@ import java.util.stream.IntStream;
 public class ChineseRemainder {
 
     public static long execute(List<Integer> coefficients, List<Integer> remainders) {
-        long product = coefficients.stream().reduce(1, (a, b) -> a * b);
+        long product = coefficients.stream().mapToLong(Integer::longValue).reduce(1L, Math::multiplyExact);
         List<Long> partialProducts = coefficients.stream().map(n -> product / n).toList();
         List<Long> inverses = IntStream.range(0, coefficients.size()).mapToObj(i -> {
             var partialProduct = partialProducts.get(i);
@@ -14,8 +14,9 @@ public class ChineseRemainder {
             return computeInverse(partialProduct, coefficient);
         }).toList();
         var sum = IntStream.range(0, coefficients.size())
-                .mapToObj(i -> partialProducts.get(i) * inverses.get(i) * remainders.get(i)).reduce(0L, Long::sum);
-        return Math.floorMod(sum, product);
+                .mapToObj(i -> java.math.BigInteger.valueOf(partialProducts.get(i)).multiply(java.math.BigInteger.valueOf(inverses.get(i))).multiply(java.math.BigInteger.valueOf(remainders.get(i))))
+                .reduce(java.math.BigInteger.ZERO, java.math.BigInteger::add);
+        return sum.mod(java.math.BigInteger.valueOf(product)).longValueExact();
     }
 
     private static long computeInverse(long a, long b){
