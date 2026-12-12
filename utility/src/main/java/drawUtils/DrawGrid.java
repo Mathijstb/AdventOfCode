@@ -75,7 +75,7 @@ public class DrawGrid<T> {
         panel.paintComponent(g2d);
         g2d.dispose();
         try {
-            ImageIO.write(image, "png", new File(fileName));
+            ImageIO.write(image, "png", GridDrawing.outputFile(fileName));
         } catch (IOException e) {
             throw new UncheckedIOException(e);
         }

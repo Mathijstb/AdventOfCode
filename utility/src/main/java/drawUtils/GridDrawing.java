@@ -142,10 +142,18 @@ public class GridDrawing<T> {
 
     public void save(String fileName) {
         try {
-            ImageIO.write(render(), "png", new File(fileName));
+            ImageIO.write(render(), "png", outputFile(fileName));
         } catch (IOException e) {
             throw new UncheckedIOException(e);
         }
+    }
+
+    /** The file to write, with its missing parent folders created. */
+    static File outputFile(String fileName) throws IOException {
+        File file = new File(fileName).getAbsoluteFile();
+        File parent = file.getParentFile();
+        if (parent != null && !parent.isDirectory() && !parent.mkdirs()) throw new IOException("Cannot create folder " + parent);
+        return file;
     }
 
     /** Opens a window with the drawing. Without a screen (headless) the window does nothing. */
