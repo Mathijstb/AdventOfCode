@@ -19,6 +19,22 @@ public class FiniteGrid<T> {
         return result;
     }
 
+    /** One cell per character of each line, converted with {@code converter}. */
+    public static <T> FiniteGrid<T> fromLines(List<String> lines, Function<Character, T> converter) {
+        var result = new FiniteGrid<T>();
+        for (String line : lines) {
+            List<T> row = new ArrayList<>(line.length());
+            for (int x = 0; x < line.length(); x++) row.add(converter.apply(line.charAt(x)));
+            result.addRow(row);
+        }
+        return result;
+    }
+
+    /** One cell per character of each line. */
+    public static FiniteGrid<Character> fromLines(List<String> lines) {
+        return fromLines(lines, c -> c);
+    }
+
     private final List<List<T>> points = new ArrayList<>();
 
     public int getWidth() {
@@ -66,10 +82,26 @@ public class FiniteGrid<T> {
     }
 
     public void draw(Function<T, String> toStringFunction) {
-        for (int i = 0; i < getHeight(); i++) {
-            List<String> strings = points.get(i).stream().map(toStringFunction).collect(Collectors.toList());
-            System.out.println(String.join("", strings));
+        System.out.print(toString(toStringFunction));
+    }
+
+    /** The grid as text, one line per row. */
+    public String toString(Function<T, String> toStringFunction) {
+        StringBuilder result = new StringBuilder();
+        for (List<T> row : points) {
+            for (T value : row) result.append(toStringFunction.apply(value));
+            result.append('\n');
         }
+        return result.toString();
+    }
+
+    /** The first point (row by row) holding {@code value}. */
+    public Optional<Point> find(T value) {
+        for (int y = 0; y < getHeight(); y++) {
+            List<T> row = points.get(y);
+            for (int x = 0; x < row.size(); x++) if (Objects.equals(row.get(x), value)) return Optional.of(new Point(x, y));
+        }
+        return Optional.empty();
     }
 
     public T getValue(Point point) {
@@ -84,17 +116,19 @@ public class FiniteGrid<T> {
         setValue(point, updateFunction.apply(getValue(point)));
     }
 
+    /** All points, row by row. */
     public List<Point> getAllPoints() {
-        return IntStream.range(0, getHeight())
-                .mapToObj(row -> IntStream.range(0, getWidth()).mapToObj(col -> new Point(col, row)).collect(Collectors.toList())).flatMap(List::stream)
-                .collect(Collectors.toList());
+        return getPoints(value -> true);
     }
 
+    /** The points whose value matches, row by row. */
     public List<Point> getPoints(Predicate<T> predicate) {
-        return IntStream.range(0, getHeight())
-                .mapToObj(row -> IntStream.range(0, getWidth()).mapToObj(col -> new Point(col, row)).collect(Collectors.toList())).flatMap(List::stream)
-                .filter(point -> predicate.test(getValue(point)))
-                .collect(Collectors.toList());
+        List<Point> result = new ArrayList<>();
+        for (int y = 0; y < getHeight(); y++) {
+            List<T> row = points.get(y);
+            for (int x = 0; x < row.size(); x++) if (predicate.test(row.get(x))) result.add(new Point(x, y));
+        }
+        return result;
     }
 
     public List<Point> getRowPoints(int y) {
@@ -113,19 +147,17 @@ public class FiniteGrid<T> {
         return points.stream().map(row -> row.get(x)).toList();
     }
 
+    private static final int[][] NEIGHBOUR_DIFFS = {{-1, 0}, {1, 0}, {0, -1}, {0, 1}, {-1, -1}, {1, -1}, {-1, 1}, {1, 1}};
+
+    /** Neighbours inside the grid: left, right, up, down, then (optionally) the four diagonals. */
     public List<Point> getNeighbours(Point point, boolean includeDiagonals) {
-        List<Point> neighbours = new ArrayList<>();
-        neighbours.add(new Point(point.x-1, point.y));
-        neighbours.add(new Point(point.x+1, point.y));
-        neighbours.add(new Point(point.x, point.y-1));
-        neighbours.add(new Point(point.x, point.y+1));
-        if (includeDiagonals) {
-            neighbours.add(new Point(point.x-1, point.y-1));
-            neighbours.add(new Point(point.x+1, point.y-1));
-            neighbours.add(new Point(point.x-1, point.y+1));
-            neighbours.add(new Point(point.x+1, point.y+1));
+        int count = includeDiagonals ? 8 : 4, width = getWidth(), height = getHeight();
+        List<Point> neighbours = new ArrayList<>(count);
+        for (int i = 0; i < count; i++) {
+            int x = point.x + NEIGHBOUR_DIFFS[i][0], y = point.y + NEIGHBOUR_DIFFS[i][1];
+            if (x >= 0 && y >= 0 && x < width && y < height) neighbours.add(new Point(x, y));
         }
-        return neighbours.stream().filter(p -> p.x >= 0 && p.y >= 0 && p.x < getWidth() && p.y < getHeight()).collect(Collectors.toList());
+        return neighbours;
     }
 
     public List<Point> getNeighbours(Point point, boolean includeDiagonals, Predicate<T> predicate) {
@@ -138,11 +170,11 @@ public class FiniteGrid<T> {
     }
 
     public Optional<Point> getPoint(Point p) {
-        return  (p.x >= 0 && p.x < getWidth() && p.y >= 0 && p.y < getHeight()) ? Optional.of(p) : Optional.empty();
+        return containsPoint(p) ? Optional.of(p) : Optional.empty();
     }
 
     public boolean containsPoint(Point p) {
-        return getPoint(p).isPresent();
+        return p.x >= 0 && p.y >= 0 && p.y < getHeight() && p.x < getWidth();
     }
 
     public Optional<Point> getNeighbour(Point point, NeighbourType type) {
@@ -154,17 +186,12 @@ public class FiniteGrid<T> {
         };
     }
 
+    /** All points from the neighbour in this direction up to the edge of the grid, nearest first. */
     public List<Point> getAllNeighboursInDirection(Point point, NeighbourType type) {
-        var neighbour = getNeighbour(point, type);
-        if (neighbour.isEmpty()) {
-            return Collections.emptyList();
+        var result = new ArrayList<Point>();
+        for (var next = getNeighbour(point, type); next.isPresent(); next = getNeighbour(next.get(), type)) {
+            result.add(next.get());
         }
-        else {
-            var result = new ArrayList<Point>();
-            result.add(neighbour.get());
-            result.addAll(getAllNeighboursInDirection(neighbour.get(), type));
-            return result;
-        }
-
+        return result;
     }
 }

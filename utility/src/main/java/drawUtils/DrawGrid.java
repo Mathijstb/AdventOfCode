@@ -10,12 +10,17 @@ import java.io.UncheckedIOException;
 import java.util.Map;
 import java.util.function.Consumer;
 
+/**
+ * A live window drawing a grid with a paint function per value. Without a screen (headless) nothing is shown.
+ * For new code prefer {@link GridDrawing}, which also saves PNGs and GIFs.
+ */
 public class DrawGrid<T> {
 
     private JFrame frame;
     private GridPanel<T> gridPanel;
 
     public DrawGrid(String title, Class<T> c, Map<Point, T> pointTypeMap, T defaultValue, Map<T, Consumer<DrawParameters>> paintMap) {
+        if (GraphicsEnvironment.isHeadless()) return;
         EventQueue.invokeLater(() -> {
             try {
                 UIManager.setLookAndFeel(UIManager.getSystemLookAndFeelClassName());
@@ -35,6 +40,7 @@ public class DrawGrid<T> {
     }
 
     public void setPointTypeMap(Map<Point, T> pointTypeMap) {
+        if (GraphicsEnvironment.isHeadless()) return;
         EventQueue.invokeLater(() -> gridPanel.pointTypeMap = pointTypeMap);
     }
 
@@ -44,15 +50,15 @@ public class DrawGrid<T> {
         } catch (InterruptedException e) {
             throw new RuntimeException("Interrupted");
         }
-        EventQueue.invokeLater(() -> frame.repaint());
+        if (!GraphicsEnvironment.isHeadless()) EventQueue.invokeLater(() -> frame.repaint());
     }
 
     public void setLocation(int x, int y) {
-        EventQueue.invokeLater(() -> frame.setLocation(x, y));
+        if (!GraphicsEnvironment.isHeadless()) EventQueue.invokeLater(() -> frame.setLocation(x, y));
     }
 
     public void setSize(int width, int height) {
-        EventQueue.invokeLater(() -> frame.setSize(width, height));
+        if (!GraphicsEnvironment.isHeadless()) EventQueue.invokeLater(() -> frame.setSize(width, height));
     }
 
     /** Draws the grid offscreen (no window) with the same paint map and saves it as a PNG file. */

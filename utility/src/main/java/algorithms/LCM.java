@@ -13,6 +13,24 @@ public class LCM {
         return result;
     }
 
+    public static long gcd(long a, long b) {
+        while (b != 0) {
+            long t = a % b;
+            a = b;
+            b = t;
+        }
+        return Math.abs(a);
+    }
+
+    /** Least common multiple; throws on overflow. */
+    public static long lcm(long a, long b) {
+        return a == 0 || b == 0 ? 0 : Math.abs(Math.multiplyExact(a / gcd(a, b), b));
+    }
+
+    public static long lcm(List<Long> numbers) {
+        return numbers.stream().reduce(1L, LCM::lcm);
+    }
+
     private static BigInteger gcd(BigInteger a, BigInteger b)
     {
         if (a.equals(BigInteger.ZERO)) return b;
