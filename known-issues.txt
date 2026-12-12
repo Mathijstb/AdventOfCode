@@ -70,6 +70,3 @@
 2023-5	does not print the accepted answer for part 1
 2023-17	input file is the puzzle example, not the real input
 2023-21	does not print the accepted answer for part 2
-2024-1	input file is empty
-2024-2	no solution committed
-2024-3	no solution committed
