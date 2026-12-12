@@ -1,8 +1,9 @@
-import day1.Day1;
+import aoc.Runner;
 
+/** Runs a day of 2017: no arguments for the latest day, a day number, a day number and an input file, or "all". */
 public class Application {
 
-    public static void main(String [] args) {
-        Day1.execute();
+    public static void main(String[] args) {
+        Runner.run(2017, args);
     }
 }

@@ -1,5 +1,7 @@
 package day18;
 
+import com.google.common.collect.Lists;
+import com.google.common.collect.Sets;
 import drawUtils.DrawGrid;
 import drawUtils.Images;
 import fileUtils.FileReader;
@@ -52,7 +54,7 @@ public class Day18 {
             pointTypeMap.put(position, new State(StateType.VISITED, null));
             pointTypeMap.put(move, new State(StateType.POSITION, null));
             position = move;
-            drawGrid.repaint();
+            drawGrid.repaint(0);
         }
     }
 
@@ -207,16 +209,16 @@ public class Day18 {
     private static DrawGrid<State> drawGrid(Map<Point, State> pointTypeMap) {
         if (paintMap == null) {
             paintMap = new HashMap<>();
-            //paintMap.put(new State(StateType.EMPTY, null), (dp) -> dp.getG2d().drawImage(Images.getImage("dot.png"), dp.getPoint().x, dp.getPoint().y, dp.getBlockSize(), dp.getBlockSize(), null));
-            paintMap.put(new State(StateType.WALL, null), (dp) -> dp.getG2d().drawImage(Images.getImage("wall.png"), dp.getDrawPoint().x, dp.getDrawPoint().y, dp.getBlockSize(), dp.getBlockSize(), null));
+            //paintMap.put(new State(StateType.EMPTY, null), (dp) -> dp.g2d().drawImage(Images.getImage("dot.png"), dp.getPoint().x, dp.getPoint().y, dp.blockSize(), dp.blockSize(), null));
+            paintMap.put(new State(StateType.WALL, null), (dp) -> dp.g2d().drawImage(Images.getImage("wall.png"), dp.drawPoint().x, dp.drawPoint().y, dp.blockSize(), dp.blockSize(), null));
             paintMap.put(new State(StateType.VISITED, null), (dp) -> {
-                dp.getG2d().setColor(Color.GREEN);
-                dp.getG2d().fillRect(dp.getDrawPoint().x, dp.getDrawPoint().y, dp.getBlockSize(), dp.getBlockSize());
+                dp.g2d().setColor(Color.GREEN);
+                dp.g2d().fillRect(dp.drawPoint().x, dp.drawPoint().y, dp.blockSize(), dp.blockSize());
             });
             paintMap.put(new State(StateType.POSITION, null), (dp) -> {
-                dp.getG2d().setColor(Color.GREEN);
-                dp.getG2d().fillRect(dp.getDrawPoint().x, dp.getDrawPoint().y, dp.getBlockSize(), dp.getBlockSize());
-                dp.getG2d().drawImage(Images.getImage("ball.png"), dp.getDrawPoint().x + dp.getBlockSize() / 4, dp.getDrawPoint().y + dp.getBlockSize() / 4, dp.getBlockSize() / 2, dp.getBlockSize() / 2, null);
+                dp.g2d().setColor(Color.GREEN);
+                dp.g2d().fillRect(dp.drawPoint().x, dp.drawPoint().y, dp.blockSize(), dp.blockSize());
+                dp.g2d().drawImage(Images.getImage("ball.png"), dp.drawPoint().x + dp.blockSize() / 4, dp.drawPoint().y + dp.blockSize() / 4, dp.blockSize() / 2, dp.blockSize() / 2, null);
             });
             IntStream.rangeClosed('A', 'Z').forEach(i -> drawCharacter((char) i, Color.RED));
             IntStream.rangeClosed('a', 'z').forEach(i -> drawCharacter((char) i, Color.BLUE));
@@ -227,11 +229,11 @@ public class Day18 {
     private static void drawCharacter(Character c, Color color) {
         StateType stateType = Character.isUpperCase(c) ? StateType.DOOR : StateType.KEY;
         paintMap.put(new State(stateType, c), (dp) -> {
-            Font font = new Font("Serif", Font.PLAIN, dp.getBlockSize());
-            dp.getG2d().setColor(color);
-            dp.getG2d().setFont(font);
-            //dp.getG2d().drawImage(Images.getImage(stateType == StateType.DOOR ? "door.png" : "key.png"), dp.getPoint().x, dp.getPoint().y, dp.getBlockSize(), dp.getBlockSize(), null);
-            dp.getG2d().drawString(c.toString(), dp.getDrawPoint().x + dp.getBlockSize() / 2 - font.getSize() / 3, dp.getDrawPoint().y + dp.getBlockSize() / 3 + font.getSize() / 2);
+            Font font = new Font("Serif", Font.PLAIN, dp.blockSize());
+            dp.g2d().setColor(color);
+            dp.g2d().setFont(font);
+            //dp.g2d().drawImage(Images.getImage(stateType == StateType.DOOR ? "door.png" : "key.png"), dp.getPoint().x, dp.getPoint().y, dp.blockSize(), dp.blockSize(), null);
+            dp.g2d().drawString(c.toString(), dp.drawPoint().x + dp.blockSize() / 2 - font.getSize() / 3, dp.drawPoint().y + dp.blockSize() / 3 + font.getSize() / 2);
             //
         });
     }

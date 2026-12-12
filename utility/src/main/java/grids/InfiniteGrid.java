@@ -6,7 +6,6 @@ import java.util.*;
 import java.util.function.Function;
 import java.util.function.Predicate;
 import java.util.stream.Collectors;
-import java.util.stream.IntStream;
 
 public class InfiniteGrid<T> {
 
@@ -23,6 +22,14 @@ public class InfiniteGrid<T> {
         points.forEach((key, value) -> result.setValue(new Point(key), value));
         result.drawConfiguration = drawConfiguration;
         return result;
+    }
+
+    public int getWidth() {
+        return getMaxX() - getMinX() + 1;
+    }
+
+    public int getHeight() {
+        return getMaxY() - getMinY() + 1;
     }
 
     public void setDrawConfiguration(Set<DrawConfiguration> drawConfiguration) {
@@ -72,38 +79,35 @@ public class InfiniteGrid<T> {
                 .collect(Collectors.toList());
     }
 
+    private static final List<Point> neighboursExcludingDiagonalsDiffSet = List.of(
+            new Point(-1, 0),
+            new Point(1, 0),
+            new Point(0, -1),
+            new Point(0, 1));
+
+    private static final List<Point> neighboursIncludingDiagonalsDiffSet = List.of(
+            new Point(-1, 0),
+            new Point(1, 0),
+            new Point(0, -1),
+            new Point(0, 1),
+            new Point(-1, -1),
+            new Point(1, -1),
+            new Point(-1, 1),
+            new Point(1, 1));
+
     public List<Point> getNeighbours(Point point, boolean includeDiagonals) {
-        List<Point> neighbours = new ArrayList<>();
-        for (int dx = -1; dx <= 1; dx++) {
-            for (int dy = -1; dy <= 1; dy++) {
-                int newX = point.x + dx;
-                int newY = point.y + dy;
-                if (dx == 0 && dy == 0) continue;
-                if (dx != 0 && dy != 0 && !includeDiagonals) continue;
-                if (newX >= getMinX() && newX <= getMaxX() && newY >= getMinY() && newY <= getMaxY()) {
-                    Point newPoint = new Point(newX, newY);
-                    if (points.containsKey(newPoint)) neighbours.add(newPoint);
-                }
-            }
+        var diffs = includeDiagonals ? neighboursIncludingDiagonalsDiffSet : neighboursExcludingDiagonalsDiffSet;
+        List<Point> result = new ArrayList<>(diffs.size());
+        for (Point diff : diffs) {
+            Point neighbour = new Point(point.x + diff.x, point.y + diff.y);
+            if (points.containsKey(neighbour)) result.add(neighbour);
         }
-        return neighbours;
+        return result;
     }
 
     public List<Point> getNeighbours(Point point, boolean includeDiagonals, Predicate<T> predicate) {
-        List<Point> neighbours = new ArrayList<>();
-        for (int dx = -1; dx <= 1; dx++) {
-            for (int dy = -1; dy <= 1; dy++) {
-                int newX = point.x + dx;
-                int newY = point.y + dy;
-                if (dx == 0 && dy == 0) continue;
-                if (dx != 0 && dy != 0 && !includeDiagonals) continue;
-                if (newX >= getMinX() && newX <= getMaxX() && newY >= getMinY() && newY <= getMaxY()) {
-                    Point newPoint = new Point(newX, newY);
-                    if (points.containsKey(newPoint) && predicate.test(getValue(newPoint))) neighbours.add(newPoint);
-                }
-            }
-        }
-        return neighbours;
+        return getNeighbours(point, includeDiagonals).stream()
+                .filter(p -> predicate.test(getValue(p))).toList();
     }
 
 
@@ -113,21 +117,25 @@ public class InfiniteGrid<T> {
     }
 
     public void draw(Function<T, String> toStringFunction, String emptyValue) {
-        Map<Integer, Set<Point>> pointMap = new HashMap<>();
-        IntStream.range(getMinY(), getMaxY() + 1).forEach(y -> pointMap.put(y, new HashSet<>()));
-        getAllPoints().forEach(point -> pointMap.get(point.y).add(point));
+        System.out.print(toString(toStringFunction, emptyValue));
+    }
+
+    /** The grid as text, one line per row; rows are reversed when {@link DrawConfiguration#REVERSE_Y} is set. */
+    public String toString(Function<T, String> toStringFunction, String emptyValue) {
+        if (points.isEmpty()) return "";
+        int minX = getMinX(), maxX = getMaxX(), minY = getMinY(), maxY = getMaxY();
         boolean reverseY = drawConfiguration.contains(DrawConfiguration.REVERSE_Y);
-        IntStream rangeY = IntStream.range(getMinY(), getMaxY() + 1);
-        if (drawConfiguration.contains(DrawConfiguration.REVERSE_Y)) {
-            rangeY = rangeY.boxed().sorted(Collections.reverseOrder()).mapToInt(v -> v);
+        StringBuilder result = new StringBuilder();
+        Point point = new Point();
+        for (int i = minY; i <= maxY; i++) {
+            int y = reverseY ? maxY - (i - minY) : i;
+            for (int x = minX; x <= maxX; x++) {
+                point.setLocation(x, y);
+                T value = points.get(point);
+                result.append(value != null || points.containsKey(point) ? toStringFunction.apply(value) : emptyValue);
+            }
+            result.append('\n');
         }
-        rangeY.forEach(y -> {
-            Set<Point> points = pointMap.get(y);
-            String printRow = IntStream.range(getMinX(), getMaxX() + 1).mapToObj(x -> {
-                Point point = new Point(x, y);
-                return points.contains(point) ? toStringFunction.apply(getValue(point)) : emptyValue;
-            }).collect(Collectors.joining());
-            System.out.println(printRow);
-        });
+        return result.toString();
     }
 }

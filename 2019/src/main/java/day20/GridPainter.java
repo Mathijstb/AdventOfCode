@@ -19,42 +19,42 @@ public class GridPainter {
             Random rand = new Random();
             teleportColors.put(teleport, new Color(rand.nextFloat(), rand.nextFloat(), rand.nextFloat()));
         });
-        paintMap.put(StateType.OPEN, dp -> dp.getG2d().drawImage(Images.getImage("dot.png"), dp.getDrawPoint().x, dp.getDrawPoint().y, dp.getBlockSize(), dp.getBlockSize(), null));
-        paintMap.put(StateType.WALL, dp -> dp.getG2d().drawImage(Images.getImage("wall.png"), dp.getDrawPoint().x, dp.getDrawPoint().y, dp.getBlockSize(), dp.getBlockSize(), null));
-        paintMap.put(StateType.START, dp -> dp.getG2d().drawImage(Images.getImage("dot.png"), dp.getDrawPoint().x, dp.getDrawPoint().y, dp.getBlockSize(), dp.getBlockSize(), null));
-        paintMap.put(StateType.FINISH, dp -> dp.getG2d().drawImage(Images.getImage("dot.png"), dp.getDrawPoint().x, dp.getDrawPoint().y, dp.getBlockSize(), dp.getBlockSize(), null));
-        paintMap.put(StateType.TELEPORT, dp -> dp.getG2d().drawImage(Images.getImage("dot.png"), dp.getDrawPoint().x, dp.getDrawPoint().y, dp.getBlockSize(), dp.getBlockSize(), null));
+        paintMap.put(StateType.OPEN, dp -> dp.g2d().drawImage(Images.getImage("dot.png"), dp.drawPoint().x, dp.drawPoint().y, dp.blockSize(), dp.blockSize(), null));
+        paintMap.put(StateType.WALL, dp -> dp.g2d().drawImage(Images.getImage("wall.png"), dp.drawPoint().x, dp.drawPoint().y, dp.blockSize(), dp.blockSize(), null));
+        paintMap.put(StateType.START, dp -> dp.g2d().drawImage(Images.getImage("dot.png"), dp.drawPoint().x, dp.drawPoint().y, dp.blockSize(), dp.blockSize(), null));
+        paintMap.put(StateType.FINISH, dp -> dp.g2d().drawImage(Images.getImage("dot.png"), dp.drawPoint().x, dp.drawPoint().y, dp.blockSize(), dp.blockSize(), null));
+        paintMap.put(StateType.TELEPORT, dp -> dp.g2d().drawImage(Images.getImage("dot.png"), dp.drawPoint().x, dp.drawPoint().y, dp.blockSize(), dp.blockSize(), null));
         paintMap.put(StateType.TELEPORT_OUTEREXT, dp -> {
-            Teleport teleport = pointStateMap.get(dp.getGridPoint()).getTeleport();
+            Teleport teleport = pointStateMap.get(dp.gridPoint()).getTeleport();
             if (teleport.label.equals("AA")) {
-                dp.getG2d().drawImage(Images.getImage("start.png"), dp.getDrawPoint().x, dp.getDrawPoint().y, dp.getBlockSize(), dp.getBlockSize(), null);
+                dp.g2d().drawImage(Images.getImage("start.png"), dp.drawPoint().x, dp.drawPoint().y, dp.blockSize(), dp.blockSize(), null);
             }
             else if (teleport.label.equals("ZZ")) {
-                dp.getG2d().drawImage(Images.getImage("finish.png"), dp.getDrawPoint().x, dp.getDrawPoint().y, dp.getBlockSize(), dp.getBlockSize(), null);
+                dp.g2d().drawImage(Images.getImage("finish.png"), dp.drawPoint().x, dp.drawPoint().y, dp.blockSize(), dp.blockSize(), null);
             }
             else {
                 Color color = teleportColors.get(teleport);
-                dp.getG2d().setColor(color);
-                dp.getG2d().fillRect(dp.getDrawPoint().x, dp.getDrawPoint().y, dp.getBlockSize(), dp.getBlockSize());
+                dp.g2d().setColor(color);
+                dp.g2d().fillRect(dp.drawPoint().x, dp.drawPoint().y, dp.blockSize(), dp.blockSize());
             }
         });
         paintMap.put(StateType.TELEPORT_INNEREXT, dp -> {
-            Teleport teleport = pointStateMap.get(dp.getGridPoint()).getTeleport();
+            Teleport teleport = pointStateMap.get(dp.gridPoint()).getTeleport();
             if (teleport.label.equals("AA")) {
-                dp.getG2d().drawImage(Images.getImage("start.png"), dp.getDrawPoint().x, dp.getDrawPoint().y, dp.getBlockSize(), dp.getBlockSize(), null);
+                dp.g2d().drawImage(Images.getImage("start.png"), dp.drawPoint().x, dp.drawPoint().y, dp.blockSize(), dp.blockSize(), null);
             }
             else if (teleport.label.equals("ZZ")) {
-                dp.getG2d().drawImage(Images.getImage("finish.png"), dp.getDrawPoint().x, dp.getDrawPoint().y, dp.getBlockSize(), dp.getBlockSize(), null);
+                dp.g2d().drawImage(Images.getImage("finish.png"), dp.drawPoint().x, dp.drawPoint().y, dp.blockSize(), dp.blockSize(), null);
             }
             else {
                 Color color = teleportColors.get(teleport);
-                dp.getG2d().setColor(color);
-                dp.getG2d().fillOval(dp.getDrawPoint().x, dp.getDrawPoint().y, dp.getBlockSize(), dp.getBlockSize());
+                dp.g2d().setColor(color);
+                dp.g2d().fillOval(dp.drawPoint().x, dp.drawPoint().y, dp.blockSize(), dp.blockSize());
             }
         });
         paintMap.put(StateType.POSITION, dp -> {
-            dp.getG2d().setColor(Color.BLUE);
-            dp.getG2d().fillRect(dp.getDrawPoint().x, dp.getDrawPoint().y, dp.getBlockSize(), dp.getBlockSize());
+            dp.g2d().setColor(Color.BLUE);
+            dp.g2d().fillRect(dp.drawPoint().x, dp.drawPoint().y, dp.blockSize(), dp.blockSize());
         });
         return paintMap;
     }
@@ -77,7 +77,7 @@ public class GridPainter {
     public void draw(List<Point> shortestRoute, int speedInMs) {
         for (Point position: shortestRoute) {
             drawMap.put(position, StateType.POSITION);
-            drawGrid.repaint();
+            drawGrid.repaint(0);
             try {
                 Thread.sleep(speedInMs);
             }

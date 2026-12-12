@@ -2,7 +2,6 @@ package day12;
 
 import fileUtils.FileReader;
 import org.apache.commons.lang3.StringUtils;
-import org.checkerframework.checker.regex.qual.Regex;
 
 import java.util.*;
 import java.util.regex.Pattern;
