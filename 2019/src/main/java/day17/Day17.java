@@ -1,5 +1,6 @@
 package day17;
 
+import com.google.common.collect.Lists;
 import drawUtils.DrawGrid;
 import drawUtils.Images;
 import fileUtils.FileReader;
@@ -49,7 +50,7 @@ public class Day17 {
             }
             initializePointMap(getVideoFeed());
             findCrossings();
-            drawGrid.repaint();
+            drawGrid.repaint(0);
         }
 
         State lastState = getNextState().orElseThrow();
@@ -122,13 +123,13 @@ public class Day17 {
     private static void drawGrid() {
         if (paintMap == null) {
             paintMap = new HashMap<>();
-            paintMap.put(State.SCAFFOLD, (dp) -> dp.getG2d().drawImage(Images.getImage("dot.png"), dp.getDrawPoint().x, dp.getDrawPoint().y, dp.getBlockSize(), dp.getBlockSize(), null));
-            paintMap.put(State.CROSSING, (dp) -> dp.getG2d().drawImage(Images.getImage("crossing.png"), dp.getDrawPoint().x, dp.getDrawPoint().y, dp.getBlockSize(), dp.getBlockSize(), null));
-            paintMap.put(State.UP, (dp) -> dp.getG2d().drawImage(Images.getImage("arrowUp.png"), dp.getDrawPoint().x, dp.getDrawPoint().y, dp.getBlockSize(), dp.getBlockSize(), null));
-            paintMap.put(State.DOWN, (dp) -> dp.getG2d().drawImage(Images.getImage("arrowDown.png"), dp.getDrawPoint().x, dp.getDrawPoint().y, dp.getBlockSize(), dp.getBlockSize(), null));
-            paintMap.put(State.LEFT, (dp) -> dp.getG2d().drawImage(Images.getImage("arrowLeft.png"), dp.getDrawPoint().x, dp.getDrawPoint().y, dp.getBlockSize(), dp.getBlockSize(), null));
-            paintMap.put(State.RIGHT, (dp) -> dp.getG2d().drawImage(Images.getImage("arrowRight.png"), dp.getDrawPoint().x, dp.getDrawPoint().y, dp.getBlockSize(), dp.getBlockSize(), null));
-            paintMap.put(State.OFF, (dp) -> dp.getG2d().drawImage(Images.getImage("redCross.png"), dp.getDrawPoint().x, dp.getDrawPoint().y, dp.getBlockSize(), dp.getBlockSize(), null));
+            paintMap.put(State.SCAFFOLD, (dp) -> dp.g2d().drawImage(Images.getImage("dot.png"), dp.drawPoint().x, dp.drawPoint().y, dp.blockSize(), dp.blockSize(), null));
+            paintMap.put(State.CROSSING, (dp) -> dp.g2d().drawImage(Images.getImage("crossing.png"), dp.drawPoint().x, dp.drawPoint().y, dp.blockSize(), dp.blockSize(), null));
+            paintMap.put(State.UP, (dp) -> dp.g2d().drawImage(Images.getImage("arrowUp.png"), dp.drawPoint().x, dp.drawPoint().y, dp.blockSize(), dp.blockSize(), null));
+            paintMap.put(State.DOWN, (dp) -> dp.g2d().drawImage(Images.getImage("arrowDown.png"), dp.drawPoint().x, dp.drawPoint().y, dp.blockSize(), dp.blockSize(), null));
+            paintMap.put(State.LEFT, (dp) -> dp.g2d().drawImage(Images.getImage("arrowLeft.png"), dp.drawPoint().x, dp.drawPoint().y, dp.blockSize(), dp.blockSize(), null));
+            paintMap.put(State.RIGHT, (dp) -> dp.g2d().drawImage(Images.getImage("arrowRight.png"), dp.drawPoint().x, dp.drawPoint().y, dp.blockSize(), dp.blockSize(), null));
+            paintMap.put(State.OFF, (dp) -> dp.g2d().drawImage(Images.getImage("redCross.png"), dp.drawPoint().x, dp.drawPoint().y, dp.blockSize(), dp.blockSize(), null));
         }
         drawGrid = new DrawGrid<>("Scaffolds", State.class, pointMap, State.EMPTY, paintMap);
     }

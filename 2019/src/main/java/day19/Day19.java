@@ -86,9 +86,9 @@ public class Day19 {
 
     private static void drawGrid() {
         Map<Integer, Consumer<DrawGrid.DrawParameters>> paintMap = new HashMap<>();
-        paintMap.put(0, dp -> dp.getG2d().drawImage(Images.getImage("dot.png"), dp.getDrawPoint().x, dp.getDrawPoint().y, dp.getBlockSize(), dp.getBlockSize(), null));
-        paintMap.put(1, dp -> dp.getG2d().drawImage(Images.getImage("oxygen.png"), dp.getDrawPoint().x, dp.getDrawPoint().y, dp.getBlockSize(), dp.getBlockSize(), null));
-        paintMap.put(2, dp -> dp.getG2d().drawImage(Images.getImage("wall.png"), dp.getDrawPoint().x, dp.getDrawPoint().y, dp.getBlockSize(), dp.getBlockSize(), null));
+        paintMap.put(0, dp -> dp.g2d().drawImage(Images.getImage("dot.png"), dp.drawPoint().x, dp.drawPoint().y, dp.blockSize(), dp.blockSize(), null));
+        paintMap.put(1, dp -> dp.g2d().drawImage(Images.getImage("oxygen.png"), dp.drawPoint().x, dp.drawPoint().y, dp.blockSize(), dp.blockSize(), null));
+        paintMap.put(2, dp -> dp.g2d().drawImage(Images.getImage("wall.png"), dp.drawPoint().x, dp.drawPoint().y, dp.blockSize(), dp.blockSize(), null));
         DrawGrid<Integer> grid  = new DrawGrid<>("Tractor Beam", Integer.class, beamMap, 0, paintMap);
         System.out.println("Number of points affected: " + beamMap.values().stream().filter(v -> v == 1).count());
     }
