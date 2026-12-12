@@ -2,11 +2,19 @@
 
 ## Layout
 
-- One Maven module per year (`2015`, `2019`, ..., `2025`), each depending on `utility`.
-- Day N lives in `<year>/src/main/java/dayN/DayN.java` with a `public static void execute()` that prints its answers.
-- `<year>/src/main/java/Application.java` calls the day currently being worked on.
-- Input is read via `FileReader.getFileReader().readFile("inputN.csv")` from `<year>/src/main/resources/inputN.csv`.
-- New year modules must also be added to the Maven projects list in `.idea/misc.xml`.
+- One Maven module per year (`2015`, `2016`, `2019`, ..., `2026`), each depending on `utility`; all are listed in the root `pom.xml`.
+- Day N lives in `<year>/src/main/java/dayN/DayN.java`. New days implement `aoc.Day` (`part1`/`part2` get the input lines and return the answer). Older days have a `public static void execute()` that prints the answers; leave those as they are.
+- `<year>/src/main/java/Application.java` calls `Runner.run(<year>, args)`: no arguments runs the latest day, `N` runs day N, `N file` runs day N on another input, `all` runs the whole year.
+- Input is `<year>/src/main/resources/inputN.csv`; accepted answers are in `<year>/src/main/resources/answers.txt` (`day<TAB>part 1<TAB>part 2`).
+- `utility` has the shared code: `aoc` (Day, Runner, Letters for answers drawn as letters, Parse), `grids` (FiniteGrid, InfiniteGrid, Direction), `algorithms` (Bfs, Dijkstra, LCM, ChineseRemainder), `drawUtils` (GridDrawing to save PNGs or show a window, GifWriter for animations).
+- New year modules are created by `./aoc init <year> <day>`; also add them to the Maven projects list in `.idea/misc.xml`.
+
+## Commands
+
+- `./aoc run <year> [day] [input file]`: compile and run a day.
+- `./aoc verify [year ...]`: run every committed day in its own JVM and check the accepted answers. Days listed in `known-issues.txt` may fail; anything else failing is a regression. Run it after every change to `utility`.
+- `./aoc init <year> <day>`, `./aoc input <year> <day>`, `./aoc answers <year> <day>`: prepare a day, download the input, store the accepted answers (the last two need the session cookie in `~/.config/aoc/session`).
+- `mvn -o test -pl utility` runs the utility unit tests.
 
 ## Puzzle input
 
@@ -36,7 +44,7 @@ The last day has no part 2 puzzle: once all other stars are collected, its part 
 Each year has its own branch `feature/<year>` (branched from `master`, merged back via PR). One commit per step, short subject, no body:
 
 - `Advent of code <year> initial files`: module pom, `Application.java`, Day 1 skeleton, empty `input1.csv`
-- `Day N init`: `DayN.java` skeleton (only reads `inputN.csv`), empty `inputN.csv`, `Application.java` switched to day N
-- `Day N` when both parts are done in one go, otherwise `Day Na` and `Day Nb`
+- `Day N init`: `DayN.java` skeleton (`./aoc init <year> <N>`), empty `inputN.csv`
+- `Day N` when both parts are done in one go, otherwise `Day Na` and `Day Nb`; include the accepted answers in `answers.txt` (`./aoc answers <year> <N>`)
 
 The puzzle text for part 2 is only visible on `https://adventofcode.com/<year>/day/<N>` after part 1 is solved.
