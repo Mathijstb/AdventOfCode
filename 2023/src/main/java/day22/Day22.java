@@ -13,6 +13,10 @@ import static grids.Grid3D.Dimension.*;
 
 public class Day22 {
 
+    public static void main(String[] args) {
+        aoc.Runner.run(Day22.class, args);
+    }
+
     public static void execute() {
         var lines = FileReader.getFileReader().readFile("input22.csv");
         var bricks = parseBricks(lines);

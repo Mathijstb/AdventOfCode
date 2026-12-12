@@ -4,6 +4,10 @@ import java.util.stream.Collectors;
 
 public class Day1 {
 
+    public static void main(String[] args) {
+        aoc.Runner.run(Day1.class, args);
+    }
+
     public static void execute() {
         List<String> lines = FileReader.getFileReader().readFile("input1.csv");
         List<Long> weights = readWeights(lines);

@@ -8,6 +8,10 @@ import java.util.List;
 
 public class Day2 {
 
+    public static void main(String[] args) {
+        aoc.Runner.run(Day2.class, args);
+    }
+
     public static void execute() {
         List<String> lines = FileReader.getFileReader().readFile("input2.csv");
         var reports = lines.stream()

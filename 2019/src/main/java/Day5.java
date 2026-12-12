@@ -7,6 +7,10 @@ import java.util.stream.Collectors;
 
 public class Day5 {
 
+    public static void main(String[] args) {
+        aoc.Runner.run(Day5.class, args);
+    }
+
     public static void execute() {
         List<String> lines = FileReader.getFileReader().readFile("input5.csv");
         String line = lines.stream().findFirst().orElseThrow();

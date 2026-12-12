@@ -11,6 +11,10 @@ import java.util.stream.Collectors;
 
 public class Day20 {
 
+    public static void main(String[] args) {
+        aoc.Runner.run(Day20.class, args);
+    }
+
     public static void execute() {
         List<String> lines = FileReader.getFileReader().readFile("input20.csv");
         Map<Point, State> pointStateMap = Parser.parseLines(lines);

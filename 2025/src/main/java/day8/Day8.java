@@ -5,6 +5,10 @@ import java.util.*;
 
 public class Day8 {
 
+    public static void main(String[] args) {
+        aoc.Runner.run(Day8.class, args);
+    }
+
     private record Box(long x, long y, long z) {}
 
     private record Pair(int a, int b, long distanceSquared) {}

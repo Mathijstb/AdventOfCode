@@ -5,6 +5,10 @@ import java.util.*;
 
 public class Day4 {
 
+    public static void main(String[] args) {
+        aoc.Runner.run(Day4.class, args);
+    }
+
     private static final char ROLL = '@';
 
     public static void execute() {

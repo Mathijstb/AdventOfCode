@@ -12,6 +12,10 @@ import java.util.stream.IntStream;
 
 public class Day22 {
 
+    public static void main(String[] args) {
+        aoc.Runner.run(Day22.class, args);
+    }
+
     private static BiFunction<FiniteGrid<PointType>, State, State> otherSideOfMapFunction;
 
     private static final List<State> states = new ArrayList<>();

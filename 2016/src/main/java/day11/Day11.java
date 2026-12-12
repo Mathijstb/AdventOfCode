@@ -5,6 +5,10 @@ import java.util.List;
 
 public class Day11 {
 
+    public static void main(String[] args) {
+        aoc.Runner.run(Day11.class, args);
+    }
+
     public static void execute() {
         List<String> lists = FileReader.getFileReader().readFile("input11.csv");
 

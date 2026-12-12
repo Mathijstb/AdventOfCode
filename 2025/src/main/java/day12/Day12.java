@@ -5,6 +5,10 @@ import java.util.*;
 
 public class Day12 {
 
+    public static void main(String[] args) {
+        aoc.Runner.run(Day12.class, args);
+    }
+
     private record Region(int width, int height, int[] counts) {}
 
     // Cells of one orientation of a shape as (row, column), sorted so the first cell is the top-left one

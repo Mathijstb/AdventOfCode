@@ -9,6 +9,10 @@ import java.util.List;
 
 public class Day22 {
 
+    public static void main(String[] args) {
+        aoc.Runner.run(Day22.class, args);
+    }
+
     private enum Type {
         REVERSE,
         CUT,

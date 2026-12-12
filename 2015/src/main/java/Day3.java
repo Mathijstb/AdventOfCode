@@ -7,6 +7,10 @@ import java.util.Set;
 
 public class Day3 {
 
+    public static void main(String[] args) {
+        aoc.Runner.run(Day3.class, args);
+    }
+
     private static Set<Point> visitedLocations = new HashSet<>();
 
     public static void execute() {

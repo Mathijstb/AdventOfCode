@@ -7,6 +7,10 @@ import java.util.regex.Pattern;
 
 public class Day5 {
 
+    public static void main(String[] args) {
+        aoc.Runner.run(Day5.class, args);
+    }
+
     private static final int MAX_DISPLAY = 9999;
 
     public static void execute() {

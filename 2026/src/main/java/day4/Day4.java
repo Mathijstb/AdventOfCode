@@ -5,6 +5,10 @@ import java.util.*;
 
 public class Day4 {
 
+    public static void main(String[] args) {
+        aoc.Runner.run(Day4.class, args);
+    }
+
     public static void execute() {
         List<String> lines = FileReader.getFileReader().readFile("input4.csv");
         List<String> barcodes = lines.stream().filter(s -> !s.isBlank()).toList();

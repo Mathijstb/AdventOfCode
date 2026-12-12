@@ -9,6 +9,10 @@ import java.util.stream.Collectors;
 
 public class Day3 {
 
+    public static void main(String[] args) {
+        aoc.Runner.run(Day3.class, args);
+    }
+
     private static int NUMBER_OF_BITS = 0;
 
     public static void execute() {

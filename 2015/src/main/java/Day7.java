@@ -8,6 +8,10 @@ import java.util.stream.Collectors;
 
 public class Day7 {
 
+    public static void main(String[] args) {
+        aoc.Runner.run(Day7.class, args);
+    }
+
     private enum Operation {
         AND,
         OR,

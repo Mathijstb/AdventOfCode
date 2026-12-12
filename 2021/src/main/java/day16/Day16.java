@@ -9,6 +9,10 @@ import java.util.Optional;
 
 public class Day16 {
 
+    public static void main(String[] args) {
+        aoc.Runner.run(Day16.class, args);
+    }
+
     public static void execute() {
         List<String> input = FileReader.getFileReader().readFile("input16.csv");
         assert input.size() == 1;

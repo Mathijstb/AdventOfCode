@@ -8,6 +8,10 @@ import java.util.regex.Pattern;
 
 public class Day7 {
 
+    public static void main(String[] args) {
+        aoc.Runner.run(Day7.class, args);
+    }
+
     private static final Pattern AT = Pattern.compile("([A-Z]+) is at (-?\\d+),(-?\\d+)");
     private static final Pattern FROM = Pattern.compile("([A-Z]+) is ([+-]\\d+),([+-]\\d+) from ([A-Z]+)");
     private static final Pattern BETWEEN = Pattern.compile("([A-Z]+) is between ([A-Z]+) and ([A-Z]+)");

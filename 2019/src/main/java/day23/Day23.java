@@ -10,6 +10,10 @@ import java.util.Queue;
 
 public class Day23 {
 
+    public static void main(String[] args) {
+        aoc.Runner.run(Day23.class, args);
+    }
+
     private static final int SIZE = 50;
     private static final int NAT = 255;
 

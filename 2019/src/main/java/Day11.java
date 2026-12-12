@@ -10,6 +10,10 @@ import java.util.stream.Collectors;
 
 public class Day11 {
 
+    public static void main(String[] args) {
+        aoc.Runner.run(Day11.class, args);
+    }
+
     private enum State {
         BLACK,
         WHITE;

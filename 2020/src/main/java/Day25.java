@@ -4,6 +4,10 @@ import java.util.List;
 
 public class Day25 {
 
+    public static void main(String[] args) {
+        aoc.Runner.run(Day25.class, args);
+    }
+
     private static long cardPublicKey;
     private static long doorPublicKey;
     private static long cardLoopSize;

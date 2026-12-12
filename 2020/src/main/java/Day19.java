@@ -10,6 +10,10 @@ import java.util.regex.Pattern;
 
 public class Day19 {
 
+    public static void main(String[] args) {
+        aoc.Runner.run(Day19.class, args);
+    }
+
     @Data
     @AllArgsConstructor
     private static class Rule {

@@ -11,6 +11,10 @@ import java.util.stream.Collectors;
 
 public class Day4 {
 
+    public static void main(String[] args) {
+        aoc.Runner.run(Day4.class, args);
+    }
+
     public static void execute() {
         List<String> lines = FileReader.getFileReader().readFile("input4.csv");
         List<Integer> draw = Arrays.stream(lines.get(0).split(",")).map(Integer::parseInt).collect(Collectors.toList());

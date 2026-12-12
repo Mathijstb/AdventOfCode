@@ -9,6 +9,10 @@ import java.util.concurrent.atomic.AtomicInteger;
 
 public class Day2 {
 
+    public static void main(String[] args) {
+        aoc.Runner.run(Day2.class, args);
+    }
+
     private static final int MAX_RED_CUBES = 12;
     private static final int MAX_GREEN_CUBES = 13;
     private static final int MAX_BLUE_CUBES = 14;

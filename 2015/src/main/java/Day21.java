@@ -9,6 +9,10 @@ import java.util.NoSuchElementException;
 
 public class Day21 {
 
+    public static void main(String[] args) {
+        aoc.Runner.run(Day21.class, args);
+    }
+
     @Data
     @AllArgsConstructor
     private static class Player {

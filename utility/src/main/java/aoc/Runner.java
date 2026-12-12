@@ -12,6 +12,7 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.*;
+import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
@@ -64,6 +65,35 @@ public final class Runner {
             System.out.flush();
             System.exit(0);
         }
+    }
+
+    /**
+     * Runs the day of this class, for a {@code main} in the day itself so it can be started from the IDE:
+     * {@code public static void main(String[] args) { Runner.run(Day12.class, args); }}. The day number comes from
+     * the class name and the year from the module the class is compiled in. An argument is used as input file.
+     */
+    public static void run(Class<?> dayClass, String... args) {
+        Matcher name = Pattern.compile("Day(\\d+)[ab]?").matcher(dayClass.getSimpleName());
+        if (!name.matches()) throw new IllegalArgumentException("Not a day class: " + dayClass.getName());
+        String[] runArgs = new String[args.length + 1];
+        runArgs[0] = name.group(1);
+        System.arraycopy(args, 0, runArgs, 1, args.length);
+        run(yearOf(dayClass), runArgs);
+    }
+
+    /** The year module a class was compiled in (the first 4 digit folder above its class files), or 0. */
+    private static int yearOf(Class<?> c) {
+        try {
+            Path path = Path.of(c.getProtectionDomain().getCodeSource().getLocation().toURI());
+            for (Path p = path; p != null; p = p.getParent()) {
+                if (p.getFileName() != null && p.getFileName().toString().matches("\\d{4}")) {
+                    return Integer.parseInt(p.getFileName().toString());
+                }
+            }
+        } catch (Exception ignored) {
+            // unknown location: the year is only used in the header
+        }
+        return 0;
     }
 
     /** Runs every day of the year; returns whether no known answer was missed. */

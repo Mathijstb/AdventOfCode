@@ -7,6 +7,10 @@ import java.util.regex.Pattern;
 
 public class Day6 {
 
+    public static void main(String[] args) {
+        aoc.Runner.run(Day6.class, args);
+    }
+
     public static void execute() {
         List<String> lines = FileReader.getFileReader().readFile("input6.csv");
         var line = lines.stream().findFirst().orElseThrow();

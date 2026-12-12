@@ -5,6 +5,10 @@ import java.util.List;
 
 public class Day1 {
 
+    public static void main(String[] args) {
+        aoc.Runner.run(Day1.class, args);
+    }
+
     private static final int DIAL_SIZE = 100;
     private static final int START_POSITION = 50;
 

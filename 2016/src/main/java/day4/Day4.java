@@ -11,6 +11,10 @@ import java.util.stream.IntStream;
 
 public class Day4 {
 
+    public static void main(String[] args) {
+        aoc.Runner.run(Day4.class, args);
+    }
+
     public static void execute() {
         List<String> lists = FileReader.getFileReader().readFile("input4.csv");
 

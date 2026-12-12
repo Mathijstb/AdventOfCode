@@ -6,6 +6,10 @@ import java.util.function.Function;
 
 public class Day6 {
 
+    public static void main(String[] args) {
+        aoc.Runner.run(Day6.class, args);
+    }
+
     private record Problem(List<String> rows, char operator) {}
 
     public static void execute() {

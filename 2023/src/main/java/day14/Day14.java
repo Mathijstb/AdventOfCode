@@ -13,6 +13,10 @@ import java.util.stream.Stream;
 
 public class Day14 {
 
+    public static void main(String[] args) {
+        aoc.Runner.run(Day14.class, args);
+    }
+
     public static void execute() {
         List<String> lines = FileReader.getFileReader().readFile("input14.csv");
 

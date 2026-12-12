@@ -9,6 +9,10 @@ import java.util.stream.Stream;
 
 public class Day14 {
 
+    public static void main(String[] args) {
+        aoc.Runner.run(Day14.class, args);
+    }
+
     @Value
     private static class Operation {
         long index;

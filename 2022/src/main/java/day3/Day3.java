@@ -10,6 +10,10 @@ import java.util.Set;
 
 public class Day3 {
 
+    public static void main(String[] args) {
+        aoc.Runner.run(Day3.class, args);
+    }
+
     public static void execute() {
         List<RuckSack> ruckSacks = new FileReader().readFile("input3.csv").stream()
                 .map(line -> new RuckSack(line,

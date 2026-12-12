@@ -6,6 +6,10 @@ import java.math.BigInteger;
 
 public class Day19 {
 
+    public static void main(String[] args) {
+        aoc.Runner.run(Day19.class, args);
+    }
+
     public static void execute() {
         long numberOfElves = Long.parseLong(FileReader.getFileReader().readFile("input19.csv").stream().findFirst().orElseThrow());
 

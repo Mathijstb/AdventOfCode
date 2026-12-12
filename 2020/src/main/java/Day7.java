@@ -6,6 +6,10 @@ import java.util.*;
 
 public class Day7 {
 
+    public static void main(String[] args) {
+        aoc.Runner.run(Day7.class, args);
+    }
+
     @Value
     private static class BagConstraint {
         String name;

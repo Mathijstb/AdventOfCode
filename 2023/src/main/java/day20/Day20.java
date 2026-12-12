@@ -9,6 +9,10 @@ import java.util.stream.Collectors;
 
 public class Day20 {
 
+    public static void main(String[] args) {
+        aoc.Runner.run(Day20.class, args);
+    }
+
     private static final String BROADCASTER = "broadcaster";
 
     public static void execute() {

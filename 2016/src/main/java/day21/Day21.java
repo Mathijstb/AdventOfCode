@@ -7,6 +7,10 @@ import java.util.Optional;
 
 public class Day21 {
 
+    public static void main(String[] args) {
+        aoc.Runner.run(Day21.class, args);
+    }
+
     private static final String PASSWORD = "abcdefgh";
     private static final String SCRAMBLED = "fbgdceah";
 

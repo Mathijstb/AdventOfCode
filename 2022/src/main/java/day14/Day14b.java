@@ -11,6 +11,10 @@ import java.util.function.Consumer;
 
 public class Day14b {
 
+    public static void main(String[] args) {
+        aoc.Runner.run(Day14b.class, args);
+    }
+
     private static final Point SOURCE = new Point(500, 0);
     public static void execute() {
         var paths = readPaths(FileReader.getFileReader().readFile("input14.csv"));

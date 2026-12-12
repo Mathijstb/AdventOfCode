@@ -10,6 +10,10 @@ import java.util.stream.Collectors;
 
 public class Day18 {
 
+    public static void main(String[] args) {
+        aoc.Runner.run(Day18.class, args);
+    }
+
     private enum Operation {
         ADDITION('+'),
         MULTIPLICATION('*');

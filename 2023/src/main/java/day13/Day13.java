@@ -12,6 +12,10 @@ import java.util.stream.IntStream;
 
 public class Day13 {
 
+    public static void main(String[] args) {
+        aoc.Runner.run(Day13.class, args);
+    }
+
     public static void execute() {
         List<String> lines = FileReader.getFileReader().readFile("input13.csv");
         var grids = getGrids(lines);

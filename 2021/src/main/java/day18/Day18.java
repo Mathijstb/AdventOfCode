@@ -9,6 +9,10 @@ import java.util.stream.Collectors;
 
 public class Day18 {
 
+    public static void main(String[] args) {
+        aoc.Runner.run(Day18.class, args);
+    }
+
     public static void execute() {
         List<String> input = FileReader.getFileReader().readFile("input18.csv");
         List<Pair> pairs = input.stream().map(Day18::readPair).collect(Collectors.toList());

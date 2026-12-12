@@ -11,6 +11,10 @@ import static day18.PointType.TRAP;
 
 public class Day18 {
 
+    public static void main(String[] args) {
+        aoc.Runner.run(Day18.class, args);
+    }
+
     public static void execute() {
         String line = FileReader.getFileReader().readFile("input18.csv").stream().findFirst().orElseThrow();
         var grid = readGrid(line);

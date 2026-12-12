@@ -9,6 +9,10 @@ import java.util.List;
 
 public class Day24 {
 
+    public static void main(String[] args) {
+        aoc.Runner.run(Day24.class, args);
+    }
+
     private record Hailstone(BigInteger[] position, BigInteger[] velocity) {}
 
     public static void execute() {

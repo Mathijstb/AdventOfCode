@@ -9,6 +9,10 @@ import java.util.stream.Stream;
 
 public class Day7 {
 
+    public static void main(String[] args) {
+        aoc.Runner.run(Day7.class, args);
+    }
+
     public static void execute() {
         List<String> lists = FileReader.getFileReader().readFile("input7.csv");
         var ips = readIps(lists);

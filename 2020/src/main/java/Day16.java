@@ -7,6 +7,10 @@ import java.util.stream.IntStream;
 
 public class Day16 {
 
+    public static void main(String[] args) {
+        aoc.Runner.run(Day16.class, args);
+    }
+
     @Value
     private static class Constraint {
         int minValue;

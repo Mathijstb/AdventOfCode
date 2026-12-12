@@ -9,6 +9,10 @@ import java.util.stream.IntStream;
 
 public class Day1 {
 
+    public static void main(String[] args) {
+        aoc.Runner.run(Day1.class, args);
+    }
+
     public static void execute() {
         List<String> lines = FileReader.getFileReader().readFile("input1.csv");
         List<Integer> depths = lines.stream().map(Integer::parseInt).collect(Collectors.toList());

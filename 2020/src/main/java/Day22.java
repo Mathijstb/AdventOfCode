@@ -6,6 +6,10 @@ import java.util.*;
 
 public class Day22 {
 
+    public static void main(String[] args) {
+        aoc.Runner.run(Day22.class, args);
+    }
+
     @Value
     private static class Decks {
         Deque<Integer> queue1;

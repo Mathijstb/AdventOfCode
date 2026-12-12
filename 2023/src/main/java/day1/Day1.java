@@ -7,6 +7,10 @@ import java.util.regex.Pattern;
 
 public class Day1 {
 
+    public static void main(String[] args) {
+        aoc.Runner.run(Day1.class, args);
+    }
+
     public static void execute() {
         List<String> lines = FileReader.getFileReader().readFile("input1.csv");
         findSumOfCalibrationValues(lines);

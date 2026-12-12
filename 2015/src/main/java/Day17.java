@@ -6,6 +6,10 @@ import java.util.stream.Collectors;
 
 public class Day17 {
 
+    public static void main(String[] args) {
+        aoc.Runner.run(Day17.class, args);
+    }
+
     @Value
     private static class Container {
         int number;
