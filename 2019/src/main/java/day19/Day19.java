@@ -77,7 +77,7 @@ public class Day19 {
                 IntCodeComputer.addInput(x);
                 IntCodeComputer.addInput(y);
                 int outputValue = IntCodeComputer.getNextOutputValue().orElseThrow().intValue();
-                thread.stop();
+                thread.interrupt();
                 beamMap.put(new Point(x, y), outputValue);
                 row.add(outputValue);
             }
