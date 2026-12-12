@@ -3,17 +3,17 @@
 ## Layout
 
 - One Maven module per year (`2015`, `2016`, `2019`, ..., `2026`), each depending on `utility`; all are listed in the root `pom.xml`.
-- Day N lives in `<year>/src/main/java/dayN/DayN.java`. New days implement `aoc.Day` (`part1`/`part2` get the input lines and return the answer). Older days have a `public static void execute()` that prints the answers; leave those as they are.
+- Day N lives in `<year>/src/main/java/dayN/DayN.java`. New days implement `aoc.Day` (`part1`/`part2` get the input lines and return the answer). Older days have a `public static void execute()` that prints the answers; leave those as they are. Every day class has `public static void main(String[] args) { Runner.run(DayN.class, args); }` so it can be run from the IDE.
 - `<year>/src/main/java/Application.java` calls `Runner.run(<year>, args)`: no arguments runs the latest day, `N` runs day N, `N file` runs day N on another input, `all` runs the whole year.
 - Input is `<year>/src/main/resources/inputN.csv`; accepted answers are in `<year>/src/main/resources/answers.txt` (`day<TAB>part 1<TAB>part 2`).
 - `utility` has the shared code: `aoc` (Day, Runner, Letters for answers drawn as letters, Parse), `grids` (FiniteGrid, InfiniteGrid, Direction), `algorithms` (Bfs, Dijkstra, LCM, ChineseRemainder), `drawUtils` (GridDrawing to save PNGs or show a window, GifWriter for animations).
-- New year modules are created by `./aoc init <year> <day>`; also add them to the Maven projects list in `.idea/misc.xml`.
+- New days and years are created by `aoc.NewDay` / `aoc.NewYear` (runnable from the IDE) or `./aoc init <year> [day]`; a new year is added to the root `pom.xml` modules, which IntelliJ imports on a Maven reload.
 
 ## Commands
 
 - `./aoc run <year> [day] [input file]`: compile and run a day.
 - `./aoc verify [year ...]`: run every committed day in its own JVM and check the accepted answers. Days listed in `known-issues.txt` may fail; anything else failing is a regression. Run it after every change to `utility`.
-- `./aoc init <year> <day>`, `./aoc input <year> <day>`, `./aoc answers <year> <day>`: prepare a day, download the input, store the accepted answers (the last two need the session cookie in `~/.config/aoc/session`).
+- `./aoc init <year> [day]`, `./aoc input <year> <day>`, `./aoc answers <year> <day>`: prepare a day, download the input, store the accepted answers (the last two need the session cookie in `~/.config/aoc/session`).
 - `mvn -o test -pl utility` runs the utility unit tests.
 
 ## Puzzle input

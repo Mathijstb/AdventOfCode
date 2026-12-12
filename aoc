@@ -13,7 +13,9 @@ usage: ./aoc <command> ...
   verify [year ...]               run every committed day in its own JVM and compare with the accepted
                                   answers (answers.txt); only days not listed in known-issues.txt may fail
   test                            run the unit tests of utility
-  init <year> <day>               create dayN/DayN.java and an empty inputN.csv (and the year module if new)
+  init <year> <day>               create dayN/DayN.java and inputN.csv (and the year module if new); downloads
+                                  the input when the session cookie is set and the puzzle has unlocked
+  init [year]                     create a year module with day 1 (asks for the year if not given)
   input <year> <day>              download your puzzle input to inputN.csv (needs the session cookie, see below)
   answers <year> <day>            fetch your accepted answers from the puzzle page into answers.txt
 
@@ -142,39 +144,9 @@ cmd_test() {
 }
 
 cmd_init() {
-  local year=$1 day=$2
-  if [ ! -d "$ROOT/$year" ]; then
-    mkdir -p "$ROOT/$year/src/main/java" "$(resources "$year")"
-    sed -e "s#<artifactId>2026</artifactId>#<artifactId>$year</artifactId>#" "$ROOT/2026/pom.xml" > "$ROOT/$year/pom.xml"
-    sed -e "s/2026/$year/g" "$ROOT/2026/src/main/java/Application.java" > "$ROOT/$year/src/main/java/Application.java"
-    perl -0pi -e "s#(\s*)</modules>#\$1    <module>$year</module>\$1</modules>#" "$ROOT/pom.xml"
-    echo "Created module $year (add it to IntelliJ's Maven projects if it does not appear)"
-  fi
-  local dir="$ROOT/$year/src/main/java/day$day"
-  [ -e "$dir/Day$day.java" ] && { echo "Day $day already exists"; exit 1; }
-  mkdir -p "$dir"
-  cat > "$dir/Day$day.java" <<EOF
-package day$day;
-
-import aoc.Day;
-
-import java.util.List;
-
-public class Day$day implements Day {
-
-    @Override
-    public Object part1(List<String> input) {
-        return null;
-    }
-
-    @Override
-    public Object part2(List<String> input) {
-        return null;
-    }
-}
-EOF
-  touch "$(resources "$year")/input$day.csv"
-  echo "Created ${dir#"$ROOT/"}/Day$day.java and an empty input$day.csv"
+  mvn -q -o compile -pl utility 2>&1 | grep -E 'ERROR|error:' && exit 1 || true
+  if [ $# -ge 2 ]; then java -cp "$(classpath utility)" aoc.NewDay "$1" "$2"
+  else java -cp "$(classpath utility)" aoc.NewYear "$@"; fi
 }
 
 [ $# -eq 0 ] && { usage; exit 0; }
