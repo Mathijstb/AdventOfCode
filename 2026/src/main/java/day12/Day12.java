@@ -1,7 +1,11 @@
 package day12;
 
+import drawUtils.DrawGrid;
 import fileUtils.FileReader;
+import java.awt.*;
 import java.util.*;
+import java.util.List;
+import java.util.function.Consumer;
 
 public class Day12 {
 
@@ -26,6 +30,60 @@ public class Day12 {
             dist.putAll(next);
         }
         System.out.println("Fewest steps through the workshop: " + dist.get('T')[S][E]);
+        drawUnexpandedWorkshop(rooms);
+    }
+
+    private static final Color WALL_COLOR = new Color(40, 44, 62);
+    private static final Color WALL_ALT_COLOR = new Color(58, 64, 88);
+    private static final Color FLOOR_COLOR = new Color(236, 226, 200);
+    private static final Color ROUTE_COLOR = new Color(214, 64, 48);
+    private static final Color END_COLOR = new Color(250, 190, 40);
+
+    // The full map is far too big to draw, so draw the workshop without recursive expansions
+    // (room T's diagram deployed in mundane mode) with its shortest route from left to right.
+    private static void drawUnexpandedWorkshop(Map<Character, Room> rooms) {
+        List<String> names = rooms.get('T').recursive;
+        int m = rooms.get('T').mundane.size(), size = names.size() * m;
+        boolean[][] open = new boolean[size][size];
+        for (int r = 0; r < size; r++)
+            for (int c = 0; c < size; c++)
+                open[r][c] = rooms.get(names.get(r / m).charAt(c / m)).mundane.get(r % m).charAt(c % m) == '.';
+
+        int[][] previous = new int[size][size];
+        for (int[] row : previous) Arrays.fill(row, -2);
+        Deque<Integer> queue = new ArrayDeque<>();
+        for (int r = 0; r < size; r++) if (open[r][0]) { previous[r][0] = -1; queue.add(r * size); }
+        int end = -1;
+        while (!queue.isEmpty() && end < 0) {
+            int cell = queue.poll(), r = cell / size, c = cell % size;
+            if (c == size - 1) { end = cell; break; }
+            for (int[] mv : new int[][]{{1, 0}, {-1, 0}, {0, 1}, {0, -1}}) {
+                int nr = r + mv[0], nc = c + mv[1];
+                if (nr < 0 || nc < 0 || nr >= size || nc >= size || !open[nr][nc] || previous[nr][nc] != -2) continue;
+                previous[nr][nc] = cell;
+                queue.add(nr * size + nc);
+            }
+        }
+
+        Map<Point, Color> colors = new HashMap<>();
+        for (int r = 0; r < size; r++)
+            for (int c = 0; c < size; c++)
+                colors.put(new Point(c, r), open[r][c] ? FLOOR_COLOR : ((r / m + c / m) % 2 == 0 ? WALL_COLOR : WALL_ALT_COLOR));
+        int steps = 0;
+        for (int cell = end; cell >= 0; cell = previous[cell / size][cell % size], steps++)
+            colors.put(new Point(cell % size, cell / size), ROUTE_COLOR);
+        colors.put(new Point(end % size, end / size), END_COLOR);
+
+        Map<Color, Consumer<DrawGrid.DrawParameters>> paintMap = new HashMap<>();
+        for (Color color : List.of(WALL_COLOR, WALL_ALT_COLOR, FLOOR_COLOR, ROUTE_COLOR, END_COLOR)) {
+            paintMap.put(color, dp -> {
+                dp.g2d().setColor(color);
+                dp.g2d().fillRect(dp.drawPoint().x, dp.drawPoint().y, dp.blockSize(), dp.blockSize());
+            });
+        }
+        String fileName = System.getProperty("aoc.image", ".aoc/day12-workshop.png");
+        DrawGrid.saveImage(fileName, Color.class, colors, WALL_COLOR, paintMap, 3);
+        System.out.println("Unexpanded workshop (" + size + "x" + size + ", " + (steps - 1) + " steps) drawn to " + fileName);
     }
 
     private static Map<Character, Room> parse(List<String> lines) {
