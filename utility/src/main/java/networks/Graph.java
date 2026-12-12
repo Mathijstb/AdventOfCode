@@ -13,7 +13,7 @@ public class Graph<T> {
     }
 
     public void addDirectedEdge(T startNode, T endNode, long weight) {
-        edges.getOrDefault(startNode, new HashMap<>()).put(endNode, weight);
+        edges.computeIfAbsent(startNode, n -> new HashMap<>()).put(endNode, weight);
     }
 
     public Set<T> getNeighbours(T node) {
