@@ -1,16 +1,26 @@
 package drawUtils;
 
+import javax.imageio.ImageIO;
 import javax.swing.*;
 import java.awt.*;
+import java.awt.image.BufferedImage;
+import java.io.File;
+import java.io.IOException;
+import java.io.UncheckedIOException;
 import java.util.Map;
 import java.util.function.Consumer;
 
+/**
+ * A live window drawing a grid with a paint function per value. Without a screen (headless) nothing is shown.
+ * For new code prefer {@link GridDrawing}, which also saves PNGs and GIFs.
+ */
 public class DrawGrid<T> {
 
     private JFrame frame;
     private GridPanel<T> gridPanel;
 
     public DrawGrid(String title, Class<T> c, Map<Point, T> pointTypeMap, T defaultValue, Map<T, Consumer<DrawParameters>> paintMap) {
+        if (GraphicsEnvironment.isHeadless()) return;
         EventQueue.invokeLater(() -> {
             try {
                 UIManager.setLookAndFeel(UIManager.getSystemLookAndFeelClassName());
@@ -30,6 +40,7 @@ public class DrawGrid<T> {
     }
 
     public void setPointTypeMap(Map<Point, T> pointTypeMap) {
+        if (GraphicsEnvironment.isHeadless()) return;
         EventQueue.invokeLater(() -> gridPanel.pointTypeMap = pointTypeMap);
     }
 
@@ -39,15 +50,35 @@ public class DrawGrid<T> {
         } catch (InterruptedException e) {
             throw new RuntimeException("Interrupted");
         }
-        EventQueue.invokeLater(() -> frame.repaint());
+        if (!GraphicsEnvironment.isHeadless()) EventQueue.invokeLater(() -> frame.repaint());
     }
 
     public void setLocation(int x, int y) {
-        EventQueue.invokeLater(() -> frame.setLocation(x, y));
+        if (!GraphicsEnvironment.isHeadless()) EventQueue.invokeLater(() -> frame.setLocation(x, y));
     }
 
     public void setSize(int width, int height) {
-        EventQueue.invokeLater(() -> frame.setSize(width, height));
+        if (!GraphicsEnvironment.isHeadless()) EventQueue.invokeLater(() -> frame.setSize(width, height));
+    }
+
+    /** Draws the grid offscreen (no window) with the same paint map and saves it as a PNG file. */
+    public static <T> void saveImage(String fileName, Class<T> c, Map<Point, T> pointTypeMap, T defaultValue,
+                                     Map<T, Consumer<DrawParameters>> paintMap, int blockSize) {
+        Grid<T> grid = new Grid<>(c, pointTypeMap, defaultValue);
+        GridPanel<T> panel = new GridPanel<>(c, pointTypeMap, defaultValue, paintMap);
+        int size = Math.max(grid.getWidth(), grid.getHeight()) * blockSize + 4;
+        panel.setSize(size, size);
+        BufferedImage image = new BufferedImage(grid.getWidth() * blockSize, grid.getHeight() * blockSize, BufferedImage.TYPE_INT_RGB);
+        Graphics2D g2d = image.createGraphics();
+        g2d.setColor(Color.WHITE);
+        g2d.fillRect(0, 0, image.getWidth(), image.getHeight());
+        panel.paintComponent(g2d);
+        g2d.dispose();
+        try {
+            ImageIO.write(image, "png", new File(fileName));
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
     }
 
     public record DrawParameters(Graphics2D g2d, Point gridPoint, Point drawPoint, int blockSize) { }

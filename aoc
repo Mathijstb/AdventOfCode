@@ -1,0 +1,191 @@
+#!/bin/bash
+# Advent of Code helper. Run ./aoc without arguments for help.
+set -euo pipefail
+ROOT="$(cd "$(dirname "$0")" && pwd)"
+cd "$ROOT"
+
+usage() {
+  cat <<'EOF'
+usage: ./aoc <command> ...
+
+  run <year> [day] [input file]   compile the year and run a day (default: the latest day)
+  all <year>                      run every day of a year in one JVM, as a table
+  verify [year ...]               run every committed day in its own JVM and compare with the accepted
+                                  answers (answers.txt); only days not listed in known-issues.txt may fail
+  test                            run the unit tests of utility
+  init <year> <day>               create dayN/DayN.java and an empty inputN.csv (and the year module if new)
+  input <year> <day>              download your puzzle input to inputN.csv (needs the session cookie, see below)
+  answers <year> <day>            fetch your accepted answers from the puzzle page into answers.txt
+
+Options (environment): TIMEOUT=seconds per day for verify (default 30), SLOW=1 to also run the days marked
+slow in known-issues.txt, VERBOSE=1 to list every day,
+SKIP_COMPILE=1 to use the current build, DRAW=true to show visualizations.
+The session cookie is read from $AOC_SESSION or ~/.config/aoc/session (the value of the "session" cookie
+on adventofcode.com). It is never written to the repository.
+EOF
+}
+
+resources() { echo "$ROOT/$1/src/main/resources"; }
+
+classpath() {
+  local year=$1 cpfile="$ROOT/utility/target/aoc-classpath.txt"
+  if [ ! -f "$cpfile" ] || [ "$ROOT/pom.xml" -nt "$cpfile" ] || [ "$ROOT/utility/pom.xml" -nt "$cpfile" ]; then
+    (cd "$ROOT/utility" && mvn -q -o dependency:build-classpath -Dmdep.outputFile="$cpfile" >/dev/null 2>&1) \
+      || (cd "$ROOT/utility" && mvn -q dependency:build-classpath -Dmdep.outputFile="$cpfile" >/dev/null)
+  fi
+  echo "$ROOT/$year/target/classes:$ROOT/utility/target/classes:$(cat "$cpfile")"
+}
+
+compile() {
+  local year=$1
+  mvn -q -o -pl "$year" -am compile 2>&1 | grep -E 'ERROR|error:' && exit 1 || true
+}
+
+java_run() {
+  local year=$1; shift
+  java -Xss512m -Daoc.draw="${DRAW:-false}" -cp "$(classpath "$year")" "$@"
+}
+
+cmd_run() {
+  local year=$1; shift
+  compile "$year"
+  java_run "$year" Application "$@"
+}
+
+cmd_all() {
+  local year=$1
+  compile "$year"
+  java_run "$year" -Djava.awt.headless=true -Daoc.quiet=true Application all
+}
+
+cmd_verify() {
+  local years=("$@")
+  [ ${#years[@]} -eq 0 ] && years=($(ls -d [0-9][0-9][0-9][0-9] | sort))
+  local timeout=${TIMEOUT:-30} out regressions=0 fixed=0 known=0 correct=0 skipped=0
+  out=$(mktemp -d)
+  [ -z "${SKIP_COMPILE:-}" ] && { mvn -q -o compile 2>&1 | grep -E 'ERROR' && exit 1 || true; }
+  for year in "${years[@]}"; do
+    local cp; cp=$(classpath "$year")
+    local answers; answers="$(resources "$year")/answers.txt"
+    [ -f "$answers" ] || continue
+    while IFS=$'\t' read -r day rest; do
+      [ -z "$day" ] && continue
+      local issue; issue=$(grep -E "^$year-$day[[:space:]]" "$ROOT/known-issues.txt" 2>/dev/null || true)
+      if [ -z "${SLOW:-}" ] && echo "$issue" | grep -qiE '[[:space:]]slow'; then
+        skipped=$((skipped + 1)); [ -n "${VERBOSE:-}" ] && printf '%s-%-3s skipped (slow)\n' "$year" "$day"
+        continue
+      fi
+      local log="$out/$year-$day" start end status
+      start=$(date +%s)
+      perl -e 'alarm shift; exec @ARGV' "$timeout" java -Xss512m -Xmx4g -Djava.awt.headless=true -Daoc.quiet=true \
+        -Daoc.report=true -cp "$cp" Application "$day" </dev/null >"$log.out" 2>"$log.err" && status=ok || status=$?
+      end=$(date +%s)
+      local parts; parts=$(grep '^AOC-RESULT' "$log.err" | awk '{print $4}' | tr '\n' ' ' || true)
+      local result
+      if [ "$status" = 142 ]; then result="TIMEOUT"
+      elif [ "$status" != ok ]; then result="ERROR"
+      elif [ -n "$parts" ] && ! echo "$parts" | grep -q 'WRONG'; then result="OK"
+      else result="WRONG"; fi
+      if [ "$result" = OK ]; then
+        correct=$((correct + 1))
+        if [ -n "$issue" ]; then fixed=$((fixed + 1)); printf '%s-%-3s FIXED      %4ss  (remove it from known-issues.txt)\n' "$year" "$day" $((end - start)); fi
+      elif [ -n "$issue" ]; then
+        known=$((known + 1))
+      else
+        regressions=$((regressions + 1))
+        printf '%s-%-3s %-10s %4ss  %s\n' "$year" "$day" "$result" $((end - start)) "$(grep -m1 -E 'Exception|Error' "$log.err" || true)"
+      fi
+      if [ -n "${VERBOSE:-}" ] && { [ "$result" = OK ] || [ -n "$issue" ]; }; then printf '%s-%-3s %-10s %4ss\n' "$year" "$day" "$result" $((end - start)); fi
+    done < "$answers"
+  done
+  echo "correct: $correct, known issues: $known, skipped (slow): $skipped, fixed: $fixed, regressions: $regressions"
+  rm -rf "$out"
+  [ "$regressions" -eq 0 ]
+}
+
+session() {
+  if [ -n "${AOC_SESSION:-}" ]; then echo "$AOC_SESSION"
+  elif [ -f "$HOME/.config/aoc/session" ]; then tr -d '[:space:]' < "$HOME/.config/aoc/session"
+  else echo "No session cookie: set AOC_SESSION or put it in ~/.config/aoc/session" >&2; exit 1; fi
+}
+
+fetch() {
+  curl -fsS -A "${AOC_USER_AGENT:-AdventOfCode Java solutions (aoc helper script)}" \
+    -H "Cookie: session=$(session)" "https://adventofcode.com/$1"
+}
+
+cmd_input() {
+  local year=$1 day=$2 file
+  file="$(resources "$year")/input$day.csv"
+  fetch "$year/day/$day/input" > "$file.tmp"
+  mv "$file.tmp" "$file"
+  echo "Saved $(wc -l < "$file" | tr -d ' ') lines to ${file#"$ROOT/"}"
+}
+
+cmd_answers() {
+  local year=$1 day=$2 file answers
+  file="$(resources "$year")/answers.txt"
+  answers=$(fetch "$year/day/$day" | grep -o 'Your puzzle answer was <code>[^<]*</code>' \
+    | sed -e 's/.*<code>//' -e 's/<\/code>//' | paste -sd $'\t' -)
+  [ -z "$answers" ] && { echo "No accepted answers yet for $year day $day"; exit 1; }
+  touch "$file"
+  grep -v -E "^$day"$'\t' "$file" > "$file.tmp" || true
+  printf '%s\t%s\n' "$day" "$answers" >> "$file.tmp"
+  sort -n "$file.tmp" > "$file" && rm "$file.tmp"
+  echo "$year day $day: $answers"
+}
+
+cmd_test() {
+  mvn -q -o test-compile -pl utility 2>&1 | grep -E 'ERROR' && exit 1 || true
+  java -Djava.awt.headless=true -cp "$ROOT/utility/target/test-classes:$(classpath utility)" org.junit.runner.JUnitCore \
+    $(cd "$ROOT/utility/src/test/java" && find . -name '*Test.java' | sed -e 's#^\./##' -e 's#\.java$##' -e 's#/#.#g')
+}
+
+cmd_init() {
+  local year=$1 day=$2
+  if [ ! -d "$ROOT/$year" ]; then
+    mkdir -p "$ROOT/$year/src/main/java" "$(resources "$year")"
+    sed -e "s#<artifactId>2026</artifactId>#<artifactId>$year</artifactId>#" "$ROOT/2026/pom.xml" > "$ROOT/$year/pom.xml"
+    sed -e "s/2026/$year/g" "$ROOT/2026/src/main/java/Application.java" > "$ROOT/$year/src/main/java/Application.java"
+    perl -0pi -e "s#(\s*)</modules>#\$1    <module>$year</module>\$1</modules>#" "$ROOT/pom.xml"
+    echo "Created module $year (add it to IntelliJ's Maven projects if it does not appear)"
+  fi
+  local dir="$ROOT/$year/src/main/java/day$day"
+  [ -e "$dir/Day$day.java" ] && { echo "Day $day already exists"; exit 1; }
+  mkdir -p "$dir"
+  cat > "$dir/Day$day.java" <<EOF
+package day$day;
+
+import aoc.Day;
+
+import java.util.List;
+
+public class Day$day implements Day {
+
+    @Override
+    public Object part1(List<String> input) {
+        return null;
+    }
+
+    @Override
+    public Object part2(List<String> input) {
+        return null;
+    }
+}
+EOF
+  touch "$(resources "$year")/input$day.csv"
+  echo "Created ${dir#"$ROOT/"}/Day$day.java and an empty input$day.csv"
+}
+
+[ $# -eq 0 ] && { usage; exit 0; }
+command=$1; shift
+case "$command" in
+  run) cmd_run "$@" ;;
+  all) cmd_all "$@" ;;
+  verify) cmd_verify "$@" ;;
+  init) cmd_init "$@" ;;
+  input) cmd_input "$@" ;;
+  answers) cmd_answers "$@" ;;
+  test) cmd_test ;;
+  *) usage; exit 1 ;;
+esac
